@@ -42,6 +42,7 @@ public class CharacterMovement : MonoBehaviour
     void Update()
     {
         // Setzt alle paar Sekunden ein neues zufälliges Ziel
+        
         if (Time.time >= nextMoveTime)
         {
             if (Random.value < 0.5f){
