@@ -1,13 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AI;
 public class CharacterMovement : MonoBehaviour
 {
-   /* public Transform playerTransform1;
-    public Transform playerTransform2;
-    public Transform playerTransform3;
-    */
     public Transform playerTransformParent; 
     private Transform[] playerTransforms;
     NavMeshAgent agent;
@@ -15,62 +12,68 @@ public class CharacterMovement : MonoBehaviour
     public float zValue;
     public float xValue;
     public Vector3 xzVector;
+    bool isMoving = false;
     private float nextMoveTime = 0f;
-    public float moveInterval = 5f; // wie oft ein neues Ziel gesetzt wird (in Sekunden)
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public float moveInterval = 3f; // wie oft ein neues Ziel gesetzt wird (in Sekunden)
+    
+
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();    
         animatior = GetComponent<Animator>();
+ 
         // Array initialisieren
-
         playerTransforms = new Transform[6];
-        
         for (int i = 0; i < 6; i++)
         {
             playerTransforms[i] = playerTransformParent.GetChild(i);
         }
-       // MoveToRandomTarget();
+    }
+    //Update wiederholt sich jedes Frame
+    async Task Update()
+{
+    if (!isMoving && Time.time >= nextMoveTime)
+    {
+        isMoving = true;
+
+        if (Random.value < 0.5f)
+            StartCoroutine(MoveToRandomTarget());
+        else
+            StartCoroutine(MoveToVector());
+        //verhindert, Update sich sehr schnell wiederholt
+        nextMoveTime = Time.time + moveInterval;
     }
 
-    // Update is called once per frame
-    /*void Update()
+    animatior.SetFloat("Speed", agent.velocity.magnitude);
+}
+    //Delay fuer Methoden hinzugefuegt
+     private IEnumerator MoveToVector()
     {
-        agent.destination = playerTransform.position;
-        animatior.SetFloat("Speed",agent.velocity.magnitude);
-    }*/
-    void Update()
-    {
-        // Setzt alle paar Sekunden ein neues zufälliges Ziel
-        
-        if (Time.time >= nextMoveTime)
+        yield return new WaitForSeconds(3);
+        float xValue = Random.Range(-10f, 10f);
+        float zValue = Random.Range(-10f, 10f);
+        Vector3 xzVector = new Vector3(xValue, 0, zValue);
+        agent.destination = xzVector;
+        // warte bis der Charakter die Aktion beendet hat
+        while (agent.pathPending || agent.remainingDistance > agent.stoppingDistance || agent.velocity.sqrMagnitude > 0.1f)
         {
-            if (Random.value < 0.5f){
-            
-            MoveToRandomTarget();
-            nextMoveTime = Time.time + moveInterval;
-
-            } else {
-        
-            float xValue = Random.Range(-5f, 5f);
-            float zValue = Random.Range(-5f, 5f);
-            Vector3 xzVector = new Vector3(xValue, 0, zValue);
-
-            agent.destination = xzVector;
-
-            nextMoveTime = Time.time + moveInterval;
-            }
+            yield return null;
         }
-
-        // Animationsgeschwindigkeit setzen
-        animatior.SetFloat("Speed", agent.velocity.magnitude);
+        yield return new WaitForSeconds(3);
+        isMoving = false;
     }
-
-     void MoveToRandomTarget()
+     private IEnumerator MoveToRandomTarget()
     {
-        int randomIndex = Random.Range(0, playerTransforms.Length);
+       int randomIndex = Random.Range(0, playerTransforms.Length);
         agent.destination = playerTransforms[randomIndex].position;
-    }
-    
 
+        // warte bis der Charakter die Aktion beendet hat
+        while (agent.pathPending || agent.remainingDistance > agent.stoppingDistance)
+        {
+        yield return null;
+        }
+        // warte 3 Sekunden
+        yield return new WaitForSeconds(3);
+        isMoving = false;
+    }
 }
