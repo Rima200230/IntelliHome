@@ -44,7 +44,7 @@ public class LightInteraction : MonoBehaviour
         if (other.CompareTag("Player")){
         playersInRoom++;
         }
-        if((currentHour > 19 || currentHour < 5)){
+        if(currentHour > 19 || currentHour < 5){
             Debug.Log("Time: " + currentHour);
             TurnLightOn();
         }
