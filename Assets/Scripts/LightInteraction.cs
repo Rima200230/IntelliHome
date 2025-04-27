@@ -2,72 +2,92 @@ using System.Collections.Specialized;
 using Unity.Multiplayer.Center.Common.Analytics;
 using Unity.VisualScripting;
 using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine.AI;
+using System;
 
 public class LightInteraction : MonoBehaviour
 {
-    public GameObject player;
+   
     public GameObject targetLight;
+    public int playersInRoom = 0;
+    public Light lightComponent;
+    public ToD_Base timeOfDaySystem; //Referenz
+    private float currentHour = 0;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        if (player == null)
-            Debug.LogWarning("Player not assigned in LightInteraction!");
+        if (targetLight == null){
+            Debug.LogWarning("Target Light not assigned");
+        }
+        
+        lightComponent = targetLight.GetComponent<Light>();
+       
+        if (timeOfDaySystem == null){
+            Debug.LogWarning("TimeOfDay not assigned");
+        }
 
-        if (targetLight == null)
-            Debug.LogWarning("Target Light not assigned in LightInteraction!");
     }
 
-    // Update is called once per frame
+
     void Update()
     {
-        
+        currentHour = timeOfDaySystem.Get_fCurrentHour;   
     }
 
     void OnTriggerEnter(Collider other)
     {
-        Debug.Log("🎉 Player entered trigger!");
-        Interact();
-        /*if (other.CompareTag("Player")){
-            Debug.Log("Other=Player");
-            Interact();
-        }*/
+        Debug.Log("Player entered trigger!");
+        if (other.CompareTag("Player")){
+        playersInRoom++;
+        }
+        if((currentHour > 19 || currentHour < 5)){
+            Debug.Log("Time: " + currentHour);
+            TurnLightOn();
+        }
+        
     }
 
     void OnTriggerStay(Collider other)
     {
-        Debug.Log("Player in trigger area");
-
+        if(lightComponent.enabled==false && (currentHour > 19 || currentHour < 5)){  
+            Debug.Log("Time: " + currentHour);
+            lightComponent.enabled=true;
+        }
+        
     }
 
     void OnTriggerExit(Collider other)
     {
         Debug.Log("Player leaving");
-        DoNothing();
-    }
+        if (other.CompareTag("Player")){
+            playersInRoom--;
+            
+        }
 
-    void Interact (){
+        if(playersInRoom==0){
+            Debug.Log("Time: " + currentHour);
+            StartCoroutine(TurnLightOff());
+        }
         
-        Debug.Log("Interact");
-        var lightComponent = targetLight.GetComponent<Light>();
-
-        if (lightComponent.enabled==false){
-            lightComponent.enabled=true;
-        } else {
-            lightComponent.enabled=false;
-        }
-
     }
 
-    void DoNothing(){
+    void TurnLightOn (){
+        
+        Debug.Log("TurnLightOn");
+        //var lightComponent = targetLight.GetComponent<Light>();
+        lightComponent.enabled=true;
+    }
 
-        Debug.Log("DoNothing");
-        var lightComponent = targetLight.GetComponent<Light>();
+    private IEnumerator TurnLightOff(){
 
-        if (lightComponent.enabled==false){
-            lightComponent.enabled=false;
-        } else {
-            lightComponent.enabled=true;
-        }
+        yield return new WaitForSeconds(2);
 
+        Debug.Log("TurnLightOff");
+       // var lightComponent = targetLight.GetComponent<Light>();
+        lightComponent.enabled=false;
     }
 }
