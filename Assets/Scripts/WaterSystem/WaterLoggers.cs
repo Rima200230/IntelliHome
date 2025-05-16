@@ -21,6 +21,6 @@ public class WaterLogger : MonoBehaviour
     {
         string entry = $"{startTime:dd.MM.yyyy HH:mm:ss},{endTime:dd.MM.yyyy HH:mm:ss},{fixtureType},{roomName},{waterPerUse},{triggerSource},{triggeredBy}";
         File.AppendAllText(csvPath, entry + "\n");
-        Debug.Log("Flush logged: " + entry);
+        Debug.Log("Water Usage logged: " + entry);
     }
 }
