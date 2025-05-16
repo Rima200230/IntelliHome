@@ -4,7 +4,7 @@ using System;
 public class SinkManager : MonoBehaviour
 {
     public string fixtureType = "Sink_left";
-    public float waterPerSecond = 1.5f;
+    public float waterPerSecond = 0.2f;
     public string roomName = "Bathroom";
     public string triggerSource = "Player";
 
@@ -14,49 +14,52 @@ public class SinkManager : MonoBehaviour
 
     private bool isRunning = false;
     private bool waitingToStop = false;
-    private float timer = 0f;
-    private float minDuration = 3f;
 
     private DateTime usageStartTime;
     private string triggeredBy = "";
     private bool playerInZone = false;
 
+    public double minGameDurationSeconds = 60.0; // 60 seconds in game time
+
     void Update()
     {
         if (isRunning)
         {
-            timer += Time.deltaTime;
+            DateTime currentGameTime = TimeManager.Instance.GetGameTime();
+            TimeSpan elapsed = currentGameTime - usageStartTime;
 
-            if (waitingToStop && timer >= minDuration)
+            if (waitingToStop && elapsed.TotalSeconds >= minGameDurationSeconds)
             {
-                StopSink();
+                StopSink(currentGameTime, elapsed.TotalSeconds);
             }
         }
     }
 
     public void StartSink(string playerName)
     {
-        if (isRunning || waitingToStop) return;
+        if (isRunning || waitingToStop || playerInZone) return;
 
         isRunning = true;
         playerInZone = true;
         triggeredBy = playerName;
-        usageStartTime = DateTime.Now;
-        timer = 0f;
+        usageStartTime = TimeManager.Instance.gameTime;
 
         if (runningWaterSound != null) runningWaterSound.Play();
         if (waterParticles != null) waterParticles.Play();
 
-        Debug.Log($"[Sink] Started by {triggeredBy}");
+        Debug.Log($"[Sink] Started by {triggeredBy} at game time {usageStartTime}");
     }
 
     public void OnPlayerExit()
     {
         playerInZone = false;
 
-        if (isRunning && timer >= minDuration)
+        DateTime currentGameTime = TimeManager.Instance.GetGameTime();
+        TimeSpan elapsed = currentGameTime - usageStartTime;
+
+        if (isRunning && elapsed.TotalSeconds >= minGameDurationSeconds)
         {
-            StopSink();
+            StopSink(currentGameTime, elapsed.TotalSeconds);
         }
         else if (isRunning)
         {
@@ -64,27 +67,29 @@ public class SinkManager : MonoBehaviour
         }
     }
 
-    private void StopSink()
+    private void StopSink(DateTime endTime, double elapsedGameSeconds)
     {
         if (!isRunning) return;
-
-        DateTime endTime = DateTime.Now;
 
         if (runningWaterSound != null) runningWaterSound.Stop();
         if (waterParticles != null) waterParticles.Stop();
 
-        float waterUsed = Mathf.Round(timer * waterPerSecond * 10f) / 10f;
+        float waterUsed = Mathf.Round((float)(elapsedGameSeconds * waterPerSecond) * 10f) / 10f;
 
         if (waterLogger != null)
         {
             waterLogger.LogFlush(fixtureType, roomName, waterUsed, triggerSource, triggeredBy, usageStartTime, endTime);
         }
 
-        Debug.Log($"[Sink] Stopped for {triggeredBy} | Duration: {timer:F2}s | Water: {waterUsed}L");
+        Debug.Log($"[Sink] Stopped for {triggeredBy} | Duration: {elapsedGameSeconds:F2} game seconds | Water: {waterUsed}L");
 
         isRunning = false;
         waitingToStop = false;
-        timer = 0f;
         triggeredBy = "";
+    }
+
+    public bool IsPlayerInZone()
+    {
+        return playerInZone;
     }
 }

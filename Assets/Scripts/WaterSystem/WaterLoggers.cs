@@ -12,14 +12,14 @@ public class WaterLogger : MonoBehaviour
 
         if (!File.Exists(csvPath))
         {
-            File.WriteAllText(csvPath, "StartTime,EndTime,FixtureType,Room,VolumeUsedL,TriggerSource, TriggeredBy\n");
+            File.WriteAllText(csvPath, "GameStartTime,GameEndTime,FixtureType,Room,VolumeUsedL,TriggerSource, TriggeredBy\n");
         }
         Debug.Log($"[WaterLogger] Log file path: {csvPath}");
     }
 
     public void LogFlush(string fixtureType, string roomName, float waterPerUse, string triggerSource, string triggeredBy, DateTime startTime, DateTime endTime)
     {
-        string entry = $"{startTime:yyyy:MM:dd HH:mm:ss},{endTime:yyyy:MM:dd HH:mm:ss},{fixtureType},{roomName},{waterPerUse},{triggerSource},{triggeredBy}";
+        string entry = $"{startTime:dd.MM.yyyy HH:mm:ss},{endTime:dd.MM.yyyy HH:mm:ss},{fixtureType},{roomName},{waterPerUse},{triggerSource},{triggeredBy}";
         File.AppendAllText(csvPath, entry + "\n");
         Debug.Log("Flush logged: " + entry);
     }
