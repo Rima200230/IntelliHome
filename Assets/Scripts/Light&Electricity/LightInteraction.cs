@@ -26,7 +26,7 @@ public class LightInteraction : MonoBehaviour
     public Light lightComponent;
     private string currentTriggeredBy = "";
     //public ToD_Base timeOfDaySystem; //Referenz
-    private float currentHour = 0;
+    public float currentHour = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -64,7 +64,7 @@ public class LightInteraction : MonoBehaviour
         currentTriggeredBy = other.name;
         }
 
-        if(currentHour > 19 || currentHour < 5){
+        if(currentHour > 5 && currentHour < 19){
             Debug.Log($"LightInteraction:{roomName}] It's dark (hour:{currentHour:0.00}). Turning Light ON.");
             TurnLightOn();
         }
@@ -73,7 +73,7 @@ public class LightInteraction : MonoBehaviour
 
     void OnTriggerStay(Collider other)
     {
-        if(lightComponent.enabled==false && (currentHour > 19 || currentHour < 5)){  
+        if(lightComponent.enabled==false && currentHour < 19 && currentHour > 5){  
             //Debug.Log("Time: " + currentHour);
             Debug.Log($"[LightInteraction:{roomName}] Player '{other.name}' still inside. Re-enabling light.");
             lightComponent.enabled=true;

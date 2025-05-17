@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.InputSystem.XR.Haptics;
 public class CharacterMovement : MonoBehaviour
 {
     public Transform playerTransformParent; 
@@ -15,12 +16,20 @@ public class CharacterMovement : MonoBehaviour
     bool isMoving = false;
     private float nextMoveTime = 0f;
     public float moveInterval = 3f; // wie oft ein neues Ziel gesetzt wird (in Sekunden)
+    public RoutineActions currentState;
+    public ScheduleSleep scheduleSleep;
+    public enum RoutineActions
+    {
+        SLEEP,
+        EAT,
+        IDLE
+    }
     
-
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();    
         animatior = GetComponent<Animator>();
+        currentState = RoutineActions.IDLE;
  
         // Array initialisieren
         playerTransforms = new Transform[6];
@@ -30,24 +39,24 @@ public class CharacterMovement : MonoBehaviour
         }
     }
     //Update wiederholt sich jedes Frame
-    async Task Update()
-{
-    if (!isMoving && Time.time >= nextMoveTime)
+    void Update()
     {
-        isMoving = true;
+        if (!isMoving && Time.time >= nextMoveTime && currentState == RoutineActions.IDLE)
+        {
+            isMoving = true;
 
-        if (Random.value < 0.5f)
-            StartCoroutine(MoveToRandomTarget());
-        else
-            StartCoroutine(MoveToVector());
-        //verhindert, Update sich sehr schnell wiederholt
-        nextMoveTime = Time.time + moveInterval;
+            if (Random.value < 0.5f)
+                StartCoroutine(MoveToRandomTarget());
+            else
+                StartCoroutine(MoveToVector());
+            //verhindert, Update sich sehr schnell wiederholt
+            nextMoveTime = Time.time + moveInterval;
+        }
+
+        animatior.SetFloat("Speed", agent.velocity.magnitude);
     }
-
-    animatior.SetFloat("Speed", agent.velocity.magnitude);
-}
     //Delay fuer Methoden hinzugefuegt
-     private IEnumerator MoveToVector()
+    private IEnumerator MoveToVector()
     {
         yield return new WaitForSeconds(3);
         float xValue = Random.Range(-10f, 10f);
@@ -62,15 +71,15 @@ public class CharacterMovement : MonoBehaviour
         yield return new WaitForSeconds(3);
         isMoving = false;
     }
-     private IEnumerator MoveToRandomTarget()
+    private IEnumerator MoveToRandomTarget()
     {
-       int randomIndex = Random.Range(0, playerTransforms.Length);
+        int randomIndex = Random.Range(0, playerTransforms.Length);
         agent.destination = playerTransforms[randomIndex].position;
 
         // warte bis der Charakter die Aktion beendet hat
         while (agent.pathPending || agent.remainingDistance > agent.stoppingDistance)
         {
-        yield return null;
+            yield return null;
         }
         // warte 3 Sekunden
         yield return new WaitForSeconds(3);
