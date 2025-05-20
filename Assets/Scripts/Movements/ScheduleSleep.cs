@@ -25,11 +25,18 @@ public class ScheduleSleep : MonoBehaviour
     private bool isSleeping;
     private int lastDay = 0;
 
+
+    private SleepLogger logger;
+    private System.DateTime sleepStartTime;
+    private System.DateTime sleepEndTime;
+    private string playerSleepLocation;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
         animatior = GetComponent<Animator>();
+        logger = FindObjectOfType<SleepLogger>();
     }
 
     // Update is called once per frame
@@ -54,6 +61,13 @@ public class ScheduleSleep : MonoBehaviour
         {
             characterMovement.currentState = CharacterMovement.RoutineActions.IDLE;
             isSleeping = false;
+            sleepEndTime = timeManager.gameTime;
+
+            if (logger != null)
+            {
+                logger.LogSleep(player.name, sleepStartTime, sleepEndTime, sleepDuration, playerSleepLocation);
+            }
+
             Debug.Log($"{player.name} woke up at {currentHour:F2}.");
         }
     }
@@ -63,9 +77,23 @@ public class ScheduleSleep : MonoBehaviour
     {
         characterMovement.currentState = CharacterMovement.RoutineActions.SLEEP;
         isSleeping = true;
-        if (player.name == "Tim") agent.destination = rightSide_bed.position;
-        if (player.name == "Tina") agent.destination = leftSide_bed.position;
-        if (player.name == "Tim Jr.") agent.destination = couch.position;
+        sleepStartTime = timeManager.gameTime;
+
+        if (player.name == "Tim")
+        {
+            agent.destination = rightSide_bed.position;
+            playerSleepLocation = "Right Side of the Bed";
+        }
+        if (player.name == "Tina")
+        {
+            agent.destination = leftSide_bed.position;
+            playerSleepLocation = "Left Side of the Bed";
+        }
+        if (player.name == "Tim Jr.")
+        {
+            agent.destination = couch.position;
+            playerSleepLocation = "Couch";
+        }
 
         animatior.SetFloat("Speed", agent.velocity.magnitude);
         Debug.Log($"{player.name} is going to sleep at {currentHour}.");

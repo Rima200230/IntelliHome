@@ -32,7 +32,7 @@ public class CharacterMovement : MonoBehaviour
         currentState = RoutineActions.IDLE;
  
         // Array initialisieren
-        playerTransforms = new Transform[6];
+        playerTransforms = new Transform[6]; //we should change this, rework on the characters moving to objects. 
         for (int i = 0; i < 6; i++)
         {
             playerTransforms[i] = playerTransformParent.GetChild(i);
