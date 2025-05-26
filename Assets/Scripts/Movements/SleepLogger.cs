@@ -18,9 +18,9 @@ public class SleepLogger : MonoBehaviour
         Debug.Log($"[SleepLogger] Log file at: {csvPath}");
     }
 
-    public void LogSleep(string playerName, DateTime start, DateTime end, float duration, string location)
+    public void LogSleep(string playerName, DateTime start, DateTime end, int duration, string location)
     {
-        string entry = $"{playerName},{start:dd.MM.yyyy HH:mm:ss},{end:dd.MM.yyyy HH:mm:ss},{duration:F2}h,{location}";
+        string entry = $"{playerName},{start:dd.MM.yyyy HH:mm:ss},{end:dd.MM.yyyy HH:mm:ss},{duration}h,{location}";
         File.AppendAllText(csvPath, entry + "\n");
         Debug.Log("Sleep logged: " + entry);
     }

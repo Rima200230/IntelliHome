@@ -13,11 +13,13 @@ public class CharacterMovement : MonoBehaviour
     public float zValue;
     public float xValue;
     public Vector3 xzVector;
-    bool isMoving = false;
+    public bool isMoving = false;
     private float nextMoveTime = 0f;
     public float moveInterval = 3f; // wie oft ein neues Ziel gesetzt wird (in Sekunden)
     public RoutineActions currentState;
     public ScheduleSleep scheduleSleep;
+    public Coroutine movementCoroutine;
+
     public enum RoutineActions
     {
         SLEEP,
@@ -46,9 +48,9 @@ public class CharacterMovement : MonoBehaviour
             isMoving = true;
 
             if (Random.value < 0.5f)
-                StartCoroutine(MoveToRandomTarget());
+                movementCoroutine = StartCoroutine(MoveToRandomTarget());
             else
-                StartCoroutine(MoveToVector());
+                movementCoroutine = StartCoroutine(MoveToVector());
             //verhindert, Update sich sehr schnell wiederholt
             nextMoveTime = Time.time + moveInterval;
         }
@@ -56,7 +58,7 @@ public class CharacterMovement : MonoBehaviour
         animatior.SetFloat("Speed", agent.velocity.magnitude);
     }
     //Delay fuer Methoden hinzugefuegt
-    private IEnumerator MoveToVector()
+    public IEnumerator MoveToVector()
     {
         yield return new WaitForSeconds(3);
         float xValue = Random.Range(-10f, 10f);
@@ -71,7 +73,7 @@ public class CharacterMovement : MonoBehaviour
         yield return new WaitForSeconds(3);
         isMoving = false;
     }
-    private IEnumerator MoveToRandomTarget()
+    public IEnumerator MoveToRandomTarget()
     {
         int randomIndex = Random.Range(0, playerTransforms.Length);
         agent.destination = playerTransforms[randomIndex].position;
