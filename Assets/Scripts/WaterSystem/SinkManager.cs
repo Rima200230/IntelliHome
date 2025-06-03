@@ -24,6 +24,7 @@ public class SinkManager : MonoBehaviour
     public AudioSource runningWaterSound;
     public ParticleSystem waterParticles;
     public WaterLogger waterLogger;
+    public FixtureStatusLogger fixtureStatusLogger;
 
     // Flags to track sink state
     private bool isRunning = false;
@@ -41,6 +42,12 @@ public class SinkManager : MonoBehaviour
     // Minimum sink/shower usage duration in game seconds before it can stop
     public double minGameDurationSeconds = 60.0;
 
+    [Header("Logging Settings")]
+
+    //status log interval ingame time
+    public double statusLogIntervalInGameSeconds = 60.0;
+    private DateTime lastStatusLogTime = DateTime.MinValue;
+
     void Update()
     {
         // If sink is running and waiting to stop, check if minimum duration has passed
@@ -49,6 +56,17 @@ public class SinkManager : MonoBehaviour
             DateTime currentGameTime = TimeManager.Instance.GetGameTime();
             TimeSpan elapsed = currentGameTime - usageStartTime;
 
+            // Periodic status logging (ON)
+            if ((currentGameTime - lastStatusLogTime).TotalSeconds >= statusLogIntervalInGameSeconds)
+            {
+                if (fixtureStatusLogger != null)
+                {
+                    fixtureStatusLogger.LogStatus(fixtureType, roomName, "STILL ON", currentGameTime);
+                    lastStatusLogTime = currentGameTime;
+                }
+            }
+
+            //Stop check
             if (waitingToStop && elapsed.TotalSeconds >= minGameDurationSeconds)
             {
                 StopSink(currentGameTime, elapsed.TotalSeconds);
@@ -65,6 +83,14 @@ public class SinkManager : MonoBehaviour
         playerInZone = true;
         triggeredBy = playerName;
         usageStartTime = TimeManager.Instance.gameTime;
+        lastStatusLogTime = usageStartTime;
+
+        //Log ON immediately when sink starts
+        if (fixtureStatusLogger != null)
+        {
+            fixtureStatusLogger.LogStatus(fixtureType, roomName, "ON", usageStartTime);
+        }
+
 
         if (runningWaterSound != null) runningWaterSound.Play();
         if (waterParticles != null) waterParticles.Play();
@@ -107,6 +133,12 @@ public class SinkManager : MonoBehaviour
         if (waterLogger != null)
         {
             waterLogger.LogFlush(fixtureType, roomName, waterUsed, triggerSource, triggeredBy, usageStartTime, endTime);
+        }
+
+        //Log OFF immediately when sink stops
+        if (fixtureStatusLogger != null)
+        {
+            fixtureStatusLogger.LogStatus(fixtureType, roomName, "OFF", endTime);
         }
 
         Debug.Log($"[Sink] Stopped for {triggeredBy} | Duration: {elapsedGameSeconds:F2} game seconds | Water: {waterUsed}L");
