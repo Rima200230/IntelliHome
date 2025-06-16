@@ -12,6 +12,7 @@ public class CoffeeBrewLabel : MonoBehaviour
     public float dotSpeed = 0.5f; // Change every 0.5s
 
     private bool isBrewing = false;
+    private string coffeeTypeName = "Coffee";
 
     void Update()
     {
@@ -29,15 +30,16 @@ public class CoffeeBrewLabel : MonoBehaviour
             {
                 timer = 0f;
                 dotIndex = (dotIndex + 1) % dots.Length;
-                brewText.text = "Brewing" + dots[dotIndex];
+                brewText.text = "Brewing " + coffeeTypeName + dots[dotIndex];
             }
         }
     }
 
-    public void StartLabel()
+    public void StartLabel(string type)
     {
+        coffeeTypeName = type;
         isBrewing = true;
-        brewText.text = "Brewing.";
+        brewText.text = "Brewing " + coffeeTypeName + ".";
     }
 
     public void StopLabel()

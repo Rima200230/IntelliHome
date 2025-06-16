@@ -243,7 +243,7 @@ public class CoffeeMachineManager : MonoBehaviour
         if (coffeeParticle != null && type != CoffeeType.MilkOnly)
         {
             coffeeParticle.Play();
-            brewLabel.StartLabel();
+            brewLabel.StartLabel(type.ToString());
             yield return new WaitForSeconds(visualCoffeeSeconds);
             coffeeParticle.Stop();
             brewLabel.StopLabel();
@@ -251,7 +251,7 @@ public class CoffeeMachineManager : MonoBehaviour
 
         if (milkParticle != null && milkUsed > 0f)
         {
-            brewLabel.StartLabel();
+            brewLabel.StartLabel(type.ToString());
             milkParticle.Play();
             yield return new WaitForSeconds(visualMilkSeconds);
             milkParticle.Stop();
