@@ -12,22 +12,22 @@ public class CoffeeLogger : MonoBehaviour
 
         if (!File.Exists(csvPath))
         {
-            File.WriteAllText(csvPath, "GameStartTime,GameEndTime,User,Room,CoffeeType,WaterUsedL,MilkUsedL,ElectricityUsedWh,Result\n");
+            File.WriteAllText(csvPath, "GameStartTime,GameEndTime,User,Room,CoffeeType,WaterUsedL,MilkUsedL,ElectricityUsedWh,Result, RemainingWaterL, RemainingMilkL, RemainingCoffeeBeans\n");
         }
 
         Debug.Log($"[CoffeeLogger] Log file path: {csvPath}");
     }
 
-    public void LogCoffeeUse(string user, string room, string coffeeType, float waterUsed, float milkUsed, float electricityUsed, DateTime startTime, DateTime endTime)
+    public void LogCoffeeUse(string user, string room, string coffeeType, float waterUsed, float milkUsed, float electricityUsed, DateTime startTime, DateTime endTime, float RemainingWaterL, float RemainingMilkL, float RemainingCoffeeBeans)
     {
-        string entry = $"{startTime:dd.MM.yyyy HH:mm:ss},{endTime:dd.MM.yyyy HH:mm:ss},{user},{room},{coffeeType},{waterUsed},{milkUsed},{electricityUsed},Success";
+        string entry = $"{startTime:dd.MM.yyyy HH:mm:ss},{endTime:dd.MM.yyyy HH:mm:ss},{user},{room},{coffeeType},{waterUsed},{milkUsed},{electricityUsed},Success,{RemainingWaterL},{RemainingMilkL},{RemainingCoffeeBeans}";
         File.AppendAllText(csvPath, entry + "\n");
         Debug.Log($"[CoffeeLogger] Logged: {entry}");
     }
 
-    public void LogDeniedAccess(string user, string room, DateTime time)
+    public void LogDeniedAccess(string user, string room, DateTime time, float RemainingWaterL, float RemainingMilkL, float RemainingCoffeeBeans)
     {
-        string entry = $"{time:dd.MM.yyyy HH:mm:ss},N/A,{user},{room},N/A,N/A,N/A,N/A,N/A,DeniedAccess";
+        string entry = $"{time:dd.MM.yyyy HH:mm:ss},N/A,{user},{room},N/A,N/A,N/A,N/A,N/A,DeniedAccess,{RemainingWaterL},{RemainingMilkL},{RemainingCoffeeBeans}";
         File.AppendAllText(csvPath, entry + "\n");
         Debug.Log($"[CoffeeLogger] Access denied logged: {entry}");
     }

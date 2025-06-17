@@ -119,7 +119,7 @@ public class CoffeeMachineManager : MonoBehaviour
         {
             deniedAccessTimestamps[user] = Time.time;
             Debug.Log($"[CoffeeMachine] Access denied for {user}.");
-            coffeeLogger?.LogDeniedAccess(user, "Kitchen", TimeManager.Instance.GetGameTime());
+            coffeeLogger?.LogDeniedAccess(user, "Kitchen", TimeManager.Instance.GetGameTime(), currentWater, currentMilk, currentBeans);
         }
     }
 
@@ -198,7 +198,7 @@ public class CoffeeMachineManager : MonoBehaviour
         DateTime startTime = TimeManager.Instance.GetGameTime();
         float waterUsed = 0f;
         float milkUsed = 0f;
-        float electricityUsed = 0.1f;
+        float electricityUsed = 100f;
         float visualDuration = 0f;
 
         // Subtract resources and define usage
@@ -217,7 +217,7 @@ public class CoffeeMachineManager : MonoBehaviour
                 currentBeans -= 0.01f;
                 waterUsed = latteWater;
                 milkUsed = latteMilk;
-                electricityUsed += 0.05f;
+                electricityUsed += 50f;
                 visualDuration = visualCoffeeSeconds + visualMilkSeconds;
                 break;
 
@@ -227,14 +227,14 @@ public class CoffeeMachineManager : MonoBehaviour
                 currentBeans -= 0.01f;
                 waterUsed = cappuccinoWater;
                 milkUsed = cappuccinoMilk;
-                electricityUsed += 0.05f;
+                electricityUsed += 50f;
                 visualDuration = visualCoffeeSeconds + visualMilkSeconds;
                 break;
 
             case CoffeeType.MilkOnly:
                 currentMilk -= hotMilkOnly;
                 milkUsed = hotMilkOnly;
-                electricityUsed += 0.03f;
+                electricityUsed += 30f;
                 visualDuration = visualMilkSeconds;
                 break;
         }
@@ -264,7 +264,7 @@ public class CoffeeMachineManager : MonoBehaviour
 
         // Log electricity and coffee usage (water is only logged on refill)
         electricityLogger?.LogElectricityUsage(startTime, endTime, "CoffeeMachine", "Kitchen", electricityUsed, "Player", user);
-        coffeeLogger?.LogCoffeeUse(user, "Kitchen", type.ToString(), waterUsed, milkUsed, electricityUsed, startTime, endTime);
+        coffeeLogger?.LogCoffeeUse(user, "Kitchen", type.ToString(), waterUsed, milkUsed, electricityUsed, startTime, endTime, currentWater, currentMilk, currentBeans);
 
         Debug.Log($"[CoffeeMachine] {user} made a {type}. Remaining: Water={currentWater:F2}L, Milk={currentMilk:F2}L, Beans={currentBeans:F2}");
 

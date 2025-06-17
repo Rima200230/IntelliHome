@@ -21,7 +21,7 @@ public class TimeManager : MonoBehaviour
     // Current in-game time
     public DateTime gameTime;
 
-     // Internal variables
+    // Internal variables
     private float timeAccumulator = 0f;
     private int lastLoggedHour = -1; // Track last logged game hour
 
@@ -64,5 +64,11 @@ public class TimeManager : MonoBehaviour
     public DateTime GetGameTime()
     {
         return gameTime;
+    }
+
+    // Converts game seconds to real seconds based on the time scale
+    public float GameSecondsToReal(float gameSeconds)
+    {
+        return gameSeconds / (86400f / secondsPerGameDay); // 86400 = 24 hours in seconds
     }
 }
