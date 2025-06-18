@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System;
 
 public class HeaterController : MonoBehaviour
@@ -36,6 +36,7 @@ public class HeaterController : MonoBehaviour
         {
             ToggleHeating("Manual", $"Key {manualToggleKey}");
         }
+
         if (Input.GetKeyDown(KeyCode.M))
         {
             autoMode = !autoMode;
@@ -67,7 +68,8 @@ public class HeaterController : MonoBehaviour
             heatingStartTime = currentTime;
             triggerSource = source;
             triggeredBy = by;
-            Debug.Log($"Heater ON [{roomName}] | Temp: {currentTemp:0.0}�C | Source: {source}");
+
+            Debug.Log($"🔥 Heater ON [{roomName}] | Temp: {currentTemp:0.0}°C | Source: {source}");
         }
         else
         {
@@ -79,25 +81,25 @@ public class HeaterController : MonoBehaviour
                 float hoursOn = (float)(heatingEndTime - heatingStartTime.Value).TotalHours;
                 float consumedPowerWh = heaterPowerWatt * hoursOn;
 
-                if (logger != null)
-                {
-                    logger.LogHeatingUsage(
-                        heatingStartTime.Value,
-                        heatingEndTime,
-                        fixtureType,
-                        roomName,
-                        consumedPowerWh,
-                        triggerSource,
-                        triggeredBy
-                    );
-                }
+                logger?.LogHVACUsage(
+                    heatingStartTime.Value,
+                    heatingEndTime,
+                    fixtureType,
+                    roomName,
+                    consumedPowerWh,
+                    triggerSource,
+                    triggeredBy,
+                    currentTemp // temperature only
+                );
+
                 heatingStartTime = null;
             }
-            Debug.Log($"Heater OFF [{roomName}] | Temp: {currentTemp:0.0}�C | Source: {source}");
+
+            Debug.Log($"🛑 Heater OFF [{roomName}] | Temp: {currentTemp:0.0}°C | Source: {source}");
         }
+
         UpdateLED();
     }
-
 
     void UpdateLED()
     {

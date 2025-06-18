@@ -1,0 +1,95 @@
+﻿using UnityEngine;
+using System;
+
+public class ToiletVentilation : MonoBehaviour
+{
+    public Renderer coverRenderer;
+    public AudioSource fanSound;
+    public HVACLogger logger;
+    public LightInteraction roomPresence;
+
+    public Color offColor = Color.white;
+    public Color onColor = Color.cyan;
+    public float glowSpeed = 2f;
+
+    public float ventPowerWatt = 100f;
+    public string roomName = "Toilet";
+
+    private bool fanOn = false;
+    private DateTime? startTime = null;
+
+    void Update()
+    {
+        bool someoneInside = roomPresence != null && roomPresence.playersInRoom > 0;
+
+        if (someoneInside && !fanOn)
+        {
+            ToggleFan(true, "Presence");
+        }
+        else if (!someoneInside && fanOn)
+        {
+            ToggleFan(false, "Exit");
+        }
+
+        AnimateEmission();
+    }
+
+    void ToggleFan(bool on, string trigger)
+    {
+        fanOn = on;
+
+        if (on)
+        {
+            startTime = TimeManager.Instance.GetGameTime();
+
+            if (fanSound != null && !fanSound.isPlaying)
+                fanSound.Play();
+
+            Debug.Log($"🌀 Toilet Fan ON | Triggered by: {trigger}");
+        }
+        else
+        {
+            if (fanSound != null && fanSound.isPlaying)
+                fanSound.Stop();
+
+            DateTime now = TimeManager.Instance.GetGameTime();
+
+            if (startTime.HasValue)
+            {
+                float durationHours = (float)(now - startTime.Value).TotalHours;
+                float usedPower = ventPowerWatt * durationHours;
+
+                logger?.LogHVACUsage(
+                    startTime.Value, now,
+                    "VentilationPanel", roomName,
+                    usedPower, trigger, "Auto", 0f, 0f, 0f
+                );
+            }
+
+            startTime = null;
+            Debug.Log("🛑 Toilet Fan OFF");
+        }
+    }
+
+    void AnimateEmission()
+    {
+        if (coverRenderer == null) return;
+
+        float intensity = fanOn ? (Mathf.Sin(Time.time * glowSpeed) + 1f) / 2f : 0f;
+        Color glow = Color.Lerp(offColor, onColor, intensity) * (fanOn ? 2f : 0f);
+        coverRenderer.material.SetColor("_EmissionColor", glow);
+    }
+
+    // These are now added so ToiletPresence can call them
+    public void TurnOnFan()
+    {
+        if (!fanOn)
+            ToggleFan(true, "Presence Trigger");
+    }
+
+    public void TurnOffFan()
+    {
+        if (fanOn)
+            ToggleFan(false, "Exit Trigger");
+    }
+}

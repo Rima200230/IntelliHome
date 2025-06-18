@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System;
 
 public class ACController : MonoBehaviour
@@ -6,7 +6,7 @@ public class ACController : MonoBehaviour
     public GameObject ledIndicator;
     public Material ledOnMaterial;
     public Material ledOffMaterial;
-    public HVACLogger logger; 
+    public HVACLogger logger;
 
     [Header("AC Info")]
     public string fixtureType = "SplitAC";
@@ -67,7 +67,8 @@ public class ACController : MonoBehaviour
             acStartTime = currentTime;
             triggerSource = source;
             triggeredBy = by;
-            Debug.Log($"AC ON [{roomName}] | Temp: {currentTemp:0.0}�C | Source: {source}");
+
+            Debug.Log($"❄️ AC ON [{roomName}] | Temp: {currentTemp:0.0}°C | Source: {source}");
         }
         else
         {
@@ -79,22 +80,24 @@ public class ACController : MonoBehaviour
                 float hoursOn = (float)(acEndTime - acStartTime.Value).TotalHours;
                 float consumedPowerWh = acPowerWatt * hoursOn;
 
-                if (logger != null)
-                {
-                    logger.LogHeatingUsage(
-                        acStartTime.Value,
-                        acEndTime,
-                        fixtureType,
-                        roomName,
-                        consumedPowerWh,
-                        triggerSource,
-                        triggeredBy
-                    );
-                }
+                // ✅ Updated logging method with only indoorTemp
+                logger?.LogHVACUsage(
+                    acStartTime.Value,
+                    acEndTime,
+                    fixtureType,
+                    roomName,
+                    consumedPowerWh,
+                    triggerSource,
+                    triggeredBy,
+                    currentTemp  // Only indoor temp — humidity & AQI are optional
+                );
+
                 acStartTime = null;
             }
-            Debug.Log($"AC OFF [{roomName}] | Temp: {currentTemp:0.0}�C | Source: {source}");
+
+            Debug.Log($"🛑 AC OFF [{roomName}] | Temp: {currentTemp:0.0}°C | Source: {source}");
         }
+
         UpdateLED();
     }
 
