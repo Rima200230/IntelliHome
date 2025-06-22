@@ -7,6 +7,9 @@ TagManager:
   - NPC
   - Me
   - BathroomLight
+  - Shower
+  - Toilet
+  - Bathroom
   layers:
   - Default
   - TransparentFX

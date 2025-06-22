@@ -399,6 +399,28 @@ MonoBehaviour:
   bed: {fileID: 1624900447}
   player: {fileID: 6735960}
   currentHour: 0
+--- !u!114 &6735985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af609a5a2bbe00c4ab292f55523c85fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  characterMovement: {fileID: 6735965}
+  bathRoomOccupation: {fileID: 1146412099}
+  lightInteraction: {fileID: 0}
+  Player: {fileID: 6735960}
+  natureCall: 0
+  dirtiness: 0
+  toilet: {fileID: 268784342}
+  shower: {fileID: 892964958}
+  inBathroom: 0
+  onTheWay: 0
 --- !u!1 &8389068
 GameObject:
   m_ObjectHideFlags: 0
@@ -1186,6 +1208,9 @@ Transform:
   - {fileID: 237234258}
   - {fileID: 1134487673}
   - {fileID: 36337929}
+  - {fileID: 268784342}
+  - {fileID: 892964958}
+  - {fileID: 1058693530}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &63944487
@@ -24671,11 +24696,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1920679316}
-  - {fileID: 892964958}
-  - {fileID: 268784342}
   - {fileID: 388674087}
   - {fileID: 713535381}
-  - {fileID: 1058693530}
   - {fileID: 1414946206}
   - {fileID: 1010175423}
   - {fileID: 2050276842}
@@ -25248,6 +25270,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d339afc0ac964afb9140076a7f0995b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!65 &576202374
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 576202363}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.9950354, y: 0.89764816, z: 0.90560246}
+  m_Center: {x: -0.01865828, y: -0.44561687, z: 0.45260715}
 --- !u!1 &578778472
 GameObject:
   m_ObjectHideFlags: 0
@@ -37763,23 +37806,27 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 539256600}
+    m_TransformParent: {fileID: 60931218}
     m_Modifications:
     - target: {fileID: 100000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
       propertyPath: m_Name
       value: toilet
       objectReference: {fileID: 0}
+    - target: {fileID: 100000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
+      propertyPath: m_TagString
+      value: Toilet
+      objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.437
+      value: -21.494457
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.542
+      value: 3.4798117
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -15.92
+      value: -7.360244
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
       propertyPath: m_LocalRotation.w
@@ -37825,6 +37872,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 576202371}
+    - targetCorrespondingSourceObject: {fileID: 100000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 576202374}
   m_SourcePrefab: {fileID: 100100000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
 --- !u!4 &862576242 stripped
 Transform:
@@ -38724,6 +38774,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d339afc0ac964afb9140076a7f0995b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!65 &892964964
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 892964957}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.2372131, y: 2.159003, z: 0.52427465}
+  m_Center: {x: -0.608475, y: 1.2096963, z: -0.042758107}
 --- !u!1 &895094639
 GameObject:
   m_ObjectHideFlags: 0
@@ -40861,23 +40932,27 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 539256600}
+    m_TransformParent: {fileID: 60931218}
     m_Modifications:
     - target: {fileID: 100000, guid: 6fdb1a2c71a97874882aecfd5b92fa11, type: 3}
       propertyPath: m_Name
       value: LightSwitch_bathroom
       objectReference: {fileID: 0}
+    - target: {fileID: 100000, guid: 6fdb1a2c71a97874882aecfd5b92fa11, type: 3}
+      propertyPath: m_TagString
+      value: Bathroom
+      objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 6fdb1a2c71a97874882aecfd5b92fa11, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -7.098677
+      value: -22.156134
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 6fdb1a2c71a97874882aecfd5b92fa11, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.8800696
+      value: 4.8178816
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 6fdb1a2c71a97874882aecfd5b92fa11, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -14.639
+      value: -6.0792437
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 6fdb1a2c71a97874882aecfd5b92fa11, type: 3}
       propertyPath: m_LocalRotation.w
@@ -40917,6 +40992,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100000, guid: 6fdb1a2c71a97874882aecfd5b92fa11, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1146412096}
+    - targetCorrespondingSourceObject: {fileID: 100000, guid: 6fdb1a2c71a97874882aecfd5b92fa11, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1146412099}
   m_SourcePrefab: {fileID: 100100000, guid: 6fdb1a2c71a97874882aecfd5b92fa11, type: 3}
 --- !u!1 &963308597
 GameObject:
@@ -51584,6 +51662,19 @@ MonoBehaviour:
   electricityLogger: {fileID: 1556257774}
   playersInRoom: 0
   currentHour: 0
+--- !u!114 &1146412099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1146412092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d433fade83185b4ebb28d3b1b9db18b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bathRoomOcc: 0
 --- !u!43 &1147447125
 Mesh:
   m_ObjectHideFlags: 0
@@ -52659,6 +52750,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100166, guid: 340f99b8334a14c4a8a01dce6e1e5348, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6735981}
+    - targetCorrespondingSourceObject: {fileID: 100166, guid: 340f99b8334a14c4a8a01dce6e1e5348, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6735985}
   m_SourcePrefab: {fileID: 100100000, guid: 340f99b8334a14c4a8a01dce6e1e5348, type: 3}
 --- !u!1 &1165088161
 GameObject:
@@ -73724,23 +73818,31 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 539256600}
+    m_TransformParent: {fileID: 60931218}
     m_Modifications:
     - target: {fileID: 100000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
       propertyPath: m_Name
       value: shower
       objectReference: {fileID: 0}
+    - target: {fileID: 100000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
+      propertyPath: m_TagString
+      value: Shower
+      objectReference: {fileID: 0}
+    - target: {fileID: 400000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.6455748
+      objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5.535
+      value: -20.592457
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.97
+      value: 3.9078116
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -10.64
+      value: -2.080244
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
       propertyPath: m_LocalRotation.w
@@ -73748,7 +73850,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
       propertyPath: m_LocalRotation.y
@@ -73789,6 +73891,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 892964961}
+    - targetCorrespondingSourceObject: {fileID: 100000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 892964964}
   m_SourcePrefab: {fileID: 100100000, guid: 0eb4773c25c03a047bc0dca8514d27f1, type: 3}
 --- !u!1001 &1739552652
 PrefabInstance:
@@ -76461,6 +76566,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100166, guid: 340f99b8334a14c4a8a01dce6e1e5348, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1874569275}
+    - targetCorrespondingSourceObject: {fileID: 100166, guid: 340f99b8334a14c4a8a01dce6e1e5348, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1874569279}
   m_SourcePrefab: {fileID: 100100000, guid: 340f99b8334a14c4a8a01dce6e1e5348, type: 3}
 --- !u!1 &1874569267 stripped
 GameObject:
@@ -76577,6 +76685,28 @@ MonoBehaviour:
   bed: {fileID: 480752531}
   player: {fileID: 1874569267}
   currentHour: 0
+--- !u!114 &1874569279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1874569267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af609a5a2bbe00c4ab292f55523c85fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  characterMovement: {fileID: 1874569270}
+  bathRoomOccupation: {fileID: 1146412099}
+  lightInteraction: {fileID: 0}
+  Player: {fileID: 1874569267}
+  natureCall: 0
+  dirtiness: 0
+  toilet: {fileID: 268784342}
+  shower: {fileID: 892964958}
+  inBathroom: 0
+  onTheWay: 0
 --- !u!1 &1874870415
 GameObject:
   m_ObjectHideFlags: 0
@@ -88123,6 +88253,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100166, guid: 340f99b8334a14c4a8a01dce6e1e5348, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2052579451}
+    - targetCorrespondingSourceObject: {fileID: 100166, guid: 340f99b8334a14c4a8a01dce6e1e5348, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2052579455}
   m_SourcePrefab: {fileID: 100100000, guid: 340f99b8334a14c4a8a01dce6e1e5348, type: 3}
 --- !u!1 &2052579443 stripped
 GameObject:
@@ -88239,6 +88372,28 @@ MonoBehaviour:
   bed: {fileID: 794850299}
   player: {fileID: 2052579443}
   currentHour: 0
+--- !u!114 &2052579455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052579443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af609a5a2bbe00c4ab292f55523c85fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  characterMovement: {fileID: 2052579446}
+  bathRoomOccupation: {fileID: 1146412099}
+  lightInteraction: {fileID: 0}
+  Player: {fileID: 2052579443}
+  natureCall: 0
+  dirtiness: 0
+  toilet: {fileID: 268784342}
+  shower: {fileID: 892964958}
+  inBathroom: 0
+  onTheWay: 0
 --- !u!1 &2060196105
 GameObject:
   m_ObjectHideFlags: 0
