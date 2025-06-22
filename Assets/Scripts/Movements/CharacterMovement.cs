@@ -6,7 +6,7 @@ using UnityEngine.AI;
 using UnityEngine.InputSystem.XR.Haptics;
 public class CharacterMovement : MonoBehaviour
 {
-    public Transform playerTransformParent; 
+    public Transform playerTransformParent;
     private Transform[] playerTransforms;
     NavMeshAgent agent;
     Animator animatior;
@@ -26,13 +26,13 @@ public class CharacterMovement : MonoBehaviour
         EAT,
         IDLE
     }
-    
+
     void Start()
     {
-        agent = GetComponent<NavMeshAgent>();    
+        agent = GetComponent<NavMeshAgent>();
         animatior = GetComponent<Animator>();
         currentState = RoutineActions.IDLE;
- 
+
         // Array initialisieren
         playerTransforms = new Transform[6]; //we should change this, rework on the characters moving to objects. 
         for (int i = 0; i < 6; i++)
@@ -43,19 +43,7 @@ public class CharacterMovement : MonoBehaviour
     //Update wiederholt sich jedes Frame
     void Update()
     {
-        if (!isMoving && Time.time >= nextMoveTime && currentState == RoutineActions.IDLE)
-        {
-            isMoving = true;
-
-            if (Random.value < 0.5f)
-                movementCoroutine = StartCoroutine(MoveToRandomTarget());
-            else
-                movementCoroutine = StartCoroutine(MoveToVector());
-            //verhindert, Update sich sehr schnell wiederholt
-            nextMoveTime = Time.time + moveInterval;
-        }
-
-        animatior.SetFloat("Speed", agent.velocity.magnitude);
+        SetMovement();
     }
     //Delay fuer Methoden hinzugefuegt
     public IEnumerator MoveToVector()
@@ -65,6 +53,7 @@ public class CharacterMovement : MonoBehaviour
         float zValue = Random.Range(-10f, 10f);
         Vector3 xzVector = new Vector3(xValue, 0, zValue);
         agent.destination = xzVector;
+
         // warte bis der Charakter die Aktion beendet hat
         while (agent.pathPending || agent.remainingDistance > agent.stoppingDistance || agent.velocity.sqrMagnitude > 0.1f)
         {
@@ -87,4 +76,21 @@ public class CharacterMovement : MonoBehaviour
         yield return new WaitForSeconds(3);
         isMoving = false;
     }
+    public void SetMovement()
+    {
+        if (!isMoving && Time.time >= nextMoveTime && currentState == RoutineActions.IDLE)
+        {
+            isMoving = true;
+
+            if (Random.value < 0.5f)
+                movementCoroutine = StartCoroutine(MoveToRandomTarget());
+            else
+                movementCoroutine = StartCoroutine(MoveToVector());
+            //verhindert, Update sich sehr schnell wiederholt
+            nextMoveTime = Time.time + moveInterval;
+        }
+
+        animatior.SetFloat("Speed", agent.velocity.magnitude);
+    }
+    
 }
