@@ -22,7 +22,7 @@ public class SimulatedWeatherProvider : MonoBehaviour
 
     private float lastUpdateTime = -999f;
 
-    // Singleton pattern
+    // Singleton pattern so other scripts can easily access this instance
     private static SimulatedWeatherProvider _instance;
     public static SimulatedWeatherProvider Instance
     {
@@ -35,6 +35,7 @@ public class SimulatedWeatherProvider : MonoBehaviour
 
     void Awake()
     {
+        // Ensure only one instance exists
         if (_instance == null)
             _instance = this;
         else
@@ -45,14 +46,17 @@ public class SimulatedWeatherProvider : MonoBehaviour
     {
         float now = Time.time;
 
+        // Check if it's time to update the simulated weather
         if (now - lastUpdateTime > updateInterval)
         {
+            // Randomly change values within the defined range
             simulatedTemperature = Random.Range(minTemp, maxTemp);
             humidity = Random.Range(minHumidity, maxHumidity);
             airQualityIndex = Random.Range(minAQI, maxAQI);
 
             lastUpdateTime = now;
 
+            // Output the new values to the console
             Debug.Log($"[SimulatedWeather] Temp: {simulatedTemperature:0.0}°C | " +
                       $"Humidity: {humidity:0.0}% | AQI: {airQualityIndex:0.0}");
         }

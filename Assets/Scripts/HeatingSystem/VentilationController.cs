@@ -23,6 +23,7 @@ public class VentilationController : MonoBehaviour
     public string roomName = "LivingRoom";
     public HVACLogger logger;
 
+    // Internal state tracking
     private bool ventilationOn = false;
     private DateTime? startTime = null;
     private string triggerSource = "";
@@ -30,6 +31,7 @@ public class VentilationController : MonoBehaviour
 
     void Start()
     {
+        // Ensure logger is assigned
         if (logger == null) logger = GetComponent<HVACLogger>();
         UpdateEmission(0f); // Start without glow
     }
@@ -43,11 +45,13 @@ public class VentilationController : MonoBehaviour
 
     void HandleManualToggle()
     {
+        // Toggle ventilation manually using the assigned key
         if (!autoMode && Input.GetKeyDown(manualToggleKey))
         {
             ToggleVentilation("Manual", $"Key {manualToggleKey}");
         }
 
+        // Toggle between Auto and Manual mode using key M
         if (Input.GetKeyDown(KeyCode.M))
         {
             autoMode = !autoMode;
@@ -64,16 +68,19 @@ public class VentilationController : MonoBehaviour
         float humidity = SimulatedWeatherProvider.Instance.humidity;
         float aqi = SimulatedWeatherProvider.Instance.airQualityIndex;
 
+        // Check if any of the conditions require ventilation
         bool needsVentilation =
             (indoorTemp > outdoorTemp + tempDeltaThreshold) ||
             (humidity > humidityThreshold) ||
             (aqi > airQualityThreshold);
 
+        // Only toggle if state needs to change
         if (needsVentilation != ventilationOn)
         {
             ToggleVentilation("Auto", "Environmental");
         }
 
+        // Log warning if AQI is bad
         if (aqi > airQualityThreshold)
         {
             Debug.LogWarning($"⚠️ Poor air quality in {roomName}! AQI: {aqi:0.0}");
@@ -86,6 +93,7 @@ public class VentilationController : MonoBehaviour
 
         if (!ventilationOn)
         {
+            // Turn ON
             ventilationOn = true;
             startTime = now;
             triggerSource = source;
@@ -98,6 +106,7 @@ public class VentilationController : MonoBehaviour
                     ventilationSound.Play();
             }
 
+            // Log ventilation start info
             float indoorTemp = GetIndoorTemperature();
             float humidity = SimulatedWeatherProvider.Instance.humidity;
             float aqi = SimulatedWeatherProvider.Instance.airQualityIndex;
@@ -111,6 +120,7 @@ public class VentilationController : MonoBehaviour
         }
         else
         {
+            // Turn OFF
             ventilationOn = false;
 
             if (ventilationSound != null && ventilationSound.isPlaying)
@@ -118,6 +128,7 @@ public class VentilationController : MonoBehaviour
                 ventilationSound.Stop();
             }
 
+            // Log usage time and energy
             if (startTime.HasValue)
             {
                 TimeSpan duration = now - startTime.Value;
@@ -170,12 +181,14 @@ public class VentilationController : MonoBehaviour
 
     void UpdateEmission(float strength)
     {
+        // Lerp between off and active color based on strength and apply it
         Color emissionColor = Color.Lerp(baseColor, activeGlowColor, strength) * (strength > 0 ? 2f : 0f);
         coverRenderer.material.SetColor("_EmissionColor", emissionColor);
     }
 
     float GetIndoorTemperature()
     {
+        // Read indoor temp from SimulatedWeatherProvider
         return SimulatedWeatherProvider.Instance.GetSimulatedTemperature();
     }
 }

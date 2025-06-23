@@ -3,6 +3,7 @@ using System;
 
 public class ACController : MonoBehaviour
 {
+    // LED indicator to show AC status visually
     public GameObject ledIndicator;
     public Material ledOnMaterial;
     public Material ledOffMaterial;
@@ -18,7 +19,7 @@ public class ACController : MonoBehaviour
     public bool autoMode = true;
     public KeyCode manualToggleKey = KeyCode.C;
 
-    // State
+    // Internal state
     private bool acOn = false;
     private DateTime? acStartTime = null;
     private string triggerSource = "";
@@ -26,29 +27,37 @@ public class ACController : MonoBehaviour
 
     void Start()
     {
+        // Set LED color based on initial state
         UpdateLED();
         if (logger == null) logger = GetComponent<HVACLogger>();
     }
 
     void Update()
     {
+        // Manual control
         if (!autoMode && Input.GetKeyDown(manualToggleKey))
         {
             ToggleAC("Manual", $"Key {manualToggleKey}");
         }
+
+        // Toggle auto mode with 'M' key
         if (Input.GetKeyDown(KeyCode.M))
         {
             autoMode = !autoMode;
             Debug.Log("AC AutoMode toggled. Now: " + (autoMode ? "ON" : "OFF"));
         }
 
+        // Automatic control based on temperature
         if (autoMode)
         {
             float currentTemp = GetCurrentTemperature();
+
+            // Turn ON if temperature exceeds threshold
             if (currentTemp > acTemperatureThreshold && !acOn)
             {
                 ToggleAC("Auto", "Temperature");
             }
+            // Turn OFF if temperature falls below threshold
             else if (currentTemp <= acTemperatureThreshold && acOn)
             {
                 ToggleAC("Auto", "Temperature");
@@ -56,6 +65,7 @@ public class ACController : MonoBehaviour
         }
     }
 
+    // Turns the AC ON or OFF
     void ToggleAC(string source, string by)
     {
         float currentTemp = GetCurrentTemperature();
@@ -63,6 +73,7 @@ public class ACController : MonoBehaviour
 
         if (!acOn)
         {
+            // AC turning ON
             acOn = true;
             acStartTime = currentTime;
             triggerSource = source;
@@ -72,15 +83,17 @@ public class ACController : MonoBehaviour
         }
         else
         {
+            // AC turning OFF
             acOn = false;
             DateTime acEndTime = currentTime;
 
             if (acStartTime.HasValue)
             {
+                // Calculate power consumption
                 float hoursOn = (float)(acEndTime - acStartTime.Value).TotalHours;
                 float consumedPowerWh = acPowerWatt * hoursOn;
 
-                // ✅ Updated logging method with only indoorTemp
+                // Log AC usage (logs only temperature)
                 logger?.LogHVACUsage(
                     acStartTime.Value,
                     acEndTime,
@@ -98,9 +111,10 @@ public class ACController : MonoBehaviour
             Debug.Log($"🛑 AC OFF [{roomName}] | Temp: {currentTemp:0.0}°C | Source: {source}");
         }
 
-        UpdateLED();
+        UpdateLED();// Update the LED indicator color
     }
 
+    // Switch LED material based on AC state
     void UpdateLED()
     {
         if (ledIndicator != null)
@@ -115,6 +129,7 @@ public class ACController : MonoBehaviour
         }
     }
 
+    // Returns current simulated temperature
     float GetCurrentTemperature()
     {
         return SimulatedWeatherProvider.Instance.GetSimulatedTemperature();

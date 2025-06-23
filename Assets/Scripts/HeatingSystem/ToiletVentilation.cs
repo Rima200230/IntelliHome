@@ -3,37 +3,46 @@ using System;
 
 public class ToiletVentilation : MonoBehaviour
 {
+    // Visual and sound components
     public Renderer coverRenderer;
     public AudioSource fanSound;
     public HVACLogger logger;
     public LightInteraction roomPresence;
 
+    // Glow color settings
     public Color offColor = Color.white;
     public Color onColor = Color.cyan;
     public float glowSpeed = 2f;
 
+    // Ventilation data
     public float ventPowerWatt = 100f;
     public string roomName = "Toilet";
 
+    // Internal state tracking
     private bool fanOn = false;
     private DateTime? startTime = null;
 
     void Update()
     {
+        // Check if someone is inside the room
         bool someoneInside = roomPresence != null && roomPresence.playersInRoom > 0;
 
+        // Turn on the fan if someone enters
         if (someoneInside && !fanOn)
         {
             ToggleFan(true, "Presence");
         }
+        // Turn off the fan if no one is inside anymore
         else if (!someoneInside && fanOn)
         {
             ToggleFan(false, "Exit");
         }
 
+        // Animate the emission color
         AnimateEmission();
     }
 
+    // Turn the fan on or off, log usage and play sound
     void ToggleFan(bool on, string trigger)
     {
         fanOn = on;
@@ -59,6 +68,7 @@ public class ToiletVentilation : MonoBehaviour
                 float durationHours = (float)(now - startTime.Value).TotalHours;
                 float usedPower = ventPowerWatt * durationHours;
 
+                // Log the fan usage with placeholder environment values
                 logger?.LogHVACUsage(
                     startTime.Value, now,
                     "VentilationPanel", roomName,
@@ -71,6 +81,7 @@ public class ToiletVentilation : MonoBehaviour
         }
     }
 
+    // Animate the glowing effect on the cover when the fan is running
     void AnimateEmission()
     {
         if (coverRenderer == null) return;

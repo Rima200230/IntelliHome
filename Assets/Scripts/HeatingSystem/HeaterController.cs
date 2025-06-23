@@ -3,6 +3,7 @@ using System;
 
 public class HeaterController : MonoBehaviour
 {
+    // Visual LED indicators
     public GameObject ledIndicator;
     public Material ledOnMaterial;
     public Material ledOffMaterial;
@@ -18,7 +19,7 @@ public class HeaterController : MonoBehaviour
     public bool autoMode = true;
     public KeyCode manualToggleKey = KeyCode.H;
 
-    // State
+    // Internal state tracking
     private bool heatingOn = false;
     private DateTime? heatingStartTime = null;
     private string triggerSource = "";
@@ -32,24 +33,30 @@ public class HeaterController : MonoBehaviour
 
     void Update()
     {
+        // Manual toggle
         if (!autoMode && Input.GetKeyDown(manualToggleKey))
         {
             ToggleHeating("Manual", $"Key {manualToggleKey}");
         }
 
+        // Toggle auto mode 
         if (Input.GetKeyDown(KeyCode.M))
         {
             autoMode = !autoMode;
             Debug.Log("Heater AutoMode toggled. Now: " + (autoMode ? "ON" : "OFF"));
         }
 
+        // Automatic temperature control
         if (autoMode)
         {
             float currentTemp = GetCurrentTemperature();
+
+            // Turn heater ON if temp is too low
             if (currentTemp < temperatureThreshold && !heatingOn)
             {
                 ToggleHeating("Auto", "Temperature");
             }
+            // Turn heater OFF if temp is now high enough
             else if (currentTemp >= temperatureThreshold && heatingOn)
             {
                 ToggleHeating("Auto", "Temperature");
@@ -57,6 +64,7 @@ public class HeaterController : MonoBehaviour
         }
     }
 
+    // Turns the heater ON or OFF
     void ToggleHeating(string source, string by)
     {
         float currentTemp = GetCurrentTemperature();
@@ -64,6 +72,7 @@ public class HeaterController : MonoBehaviour
 
         if (!heatingOn)
         {
+            // Heater turns ON
             heatingOn = true;
             heatingStartTime = currentTime;
             triggerSource = source;
@@ -73,11 +82,13 @@ public class HeaterController : MonoBehaviour
         }
         else
         {
+            // Heater turns OFF
             heatingOn = false;
             DateTime heatingEndTime = currentTime;
 
             if (heatingStartTime.HasValue)
             {
+                // Calculate power consumption and log usage
                 float hoursOn = (float)(heatingEndTime - heatingStartTime.Value).TotalHours;
                 float consumedPowerWh = heaterPowerWatt * hoursOn;
 
@@ -97,10 +108,11 @@ public class HeaterController : MonoBehaviour
 
             Debug.Log($"🛑 Heater OFF [{roomName}] | Temp: {currentTemp:0.0}°C | Source: {source}");
         }
-
+        // Change LED color
         UpdateLED();
     }
 
+    // Changes the LED material based on whether heater is ON or OFF
     void UpdateLED()
     {
         if (ledIndicator != null)
@@ -115,6 +127,7 @@ public class HeaterController : MonoBehaviour
         }
     }
 
+    // Gets the current temperature from the weather simulation system
     float GetCurrentTemperature()
     {
         return SimulatedWeatherProvider.Instance.GetSimulatedTemperature();
