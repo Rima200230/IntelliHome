@@ -9,13 +9,17 @@ public class SinkManager : MonoBehaviour
     public string fixtureType = "Sink_left";
 
     // Water consumption rate in liters per second (game time)
-    public float waterPerSecond = 0.2f;
+    public float waterPerSecond = 0.04f;
 
     // Name of the room where this fixture is located
     public string roomName = "Bathroom";
 
     // Who/what triggered the fixture
     public string triggerSource = "Player";
+
+    public float maxAllowedWaterLiters = 30f;           // warning for usage
+    public double longRunningWarningSeconds = 180.0;    // warn after 3 in-game minutes
+    private bool longRunWarningIssued = false;
 
 
     [Header("Components")]
@@ -42,11 +46,15 @@ public class SinkManager : MonoBehaviour
     // Minimum sink/shower usage duration in game seconds before it can stop
     public double minGameDurationSeconds = 60.0;
 
-    [Header("Logging Settings")]
+    [Header("Warning Cooldown Settings")]
+    public float warningCooldownRealSeconds = 60f;
+    private float lastWarningTime = -999f;
+
+    //[Header("Logging Settings")]
 
     //status log interval ingame time
-    public double statusLogIntervalInGameSeconds = 60.0;
-    private DateTime lastStatusLogTime = DateTime.MinValue;
+    //public double statusLogIntervalInGameSeconds = 60.0;
+    //private DateTime lastStatusLogTime = DateTime.MinValue;
 
     void Update()
     {
@@ -56,15 +64,35 @@ public class SinkManager : MonoBehaviour
             DateTime currentGameTime = TimeManager.Instance.GetGameTime();
             TimeSpan elapsed = currentGameTime - usageStartTime;
 
+            if (!longRunWarningIssued && elapsed.TotalSeconds >= longRunningWarningSeconds)
+            {
+                string timestamp = currentGameTime.ToString("dd.MM.yyyy HH:mm:ss");
+                WarningManager.Instance?.ShowWarning($"{timestamp}: {fixtureType} in {roomName} has been running for more than {longRunningWarningSeconds} seconds. Please check.");
+                longRunWarningIssued = true;
+            }
+
+            if (!longRunWarningIssued && elapsed.TotalSeconds >= longRunningWarningSeconds)
+            {
+                if (Time.time - lastWarningTime >= warningCooldownRealSeconds)
+                {
+                    string timestamp = currentGameTime.ToString("dd.MM.yyyy HH:mm:ss");
+                    WarningManager.Instance?.ShowWarning($"{timestamp}: {fixtureType} in {roomName} has been running for more than {longRunningWarningSeconds} seconds. Please check.");
+                
+                    longRunWarningIssued = true;
+                    lastWarningTime = Time.time;
+                }
+            }
+
+
             // Periodic status logging (ON)
-            if ((currentGameTime - lastStatusLogTime).TotalSeconds >= statusLogIntervalInGameSeconds)
+            /*if ((currentGameTime - lastStatusLogTime).TotalSeconds >= statusLogIntervalInGameSeconds)
             {
                 if (fixtureStatusLogger != null)
                 {
                     fixtureStatusLogger.LogStatus(fixtureType, roomName, "STILL ON", currentGameTime);
                     lastStatusLogTime = currentGameTime;
                 }
-            }
+            }*/
 
             //Stop check
             if (waitingToStop && elapsed.TotalSeconds >= minGameDurationSeconds)
@@ -83,7 +111,7 @@ public class SinkManager : MonoBehaviour
         playerInZone = true;
         triggeredBy = playerName;
         usageStartTime = TimeManager.Instance.gameTime;
-        lastStatusLogTime = usageStartTime;
+        //lastStatusLogTime = usageStartTime;
 
         //Log ON immediately when sink starts
         if (fixtureStatusLogger != null)
@@ -129,6 +157,16 @@ public class SinkManager : MonoBehaviour
         //Calculate water usage and round to 1 decimal place
         float waterUsed = Mathf.Round((float)(elapsedGameSeconds * waterPerSecond) * 10f) / 10f;
 
+        if (waterUsed >= maxAllowedWaterLiters)
+        {
+            if (Time.time - lastWarningTime >= warningCooldownRealSeconds)
+            {
+                string timestamp = endTime.ToString("dd.MM.yyyy HH:mm:ss");
+                WarningManager.Instance?.ShowWarning($"{timestamp}: High water usage detected: {waterUsed}L in {roomName} {fixtureType}.");
+                lastWarningTime = Time.time;
+            }
+        }
+
         // Log the usage
         if (waterLogger != null)
         {
@@ -147,6 +185,7 @@ public class SinkManager : MonoBehaviour
         isRunning = false;
         waitingToStop = false;
         triggeredBy = "";
+        longRunWarningIssued = false;
     }
 
     // Check if a player is currently in the sink/shower area

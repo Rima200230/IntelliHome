@@ -28,6 +28,8 @@ public class CoffeeMachineManager : MonoBehaviour
     public WaterLogger waterLogger;
     public ElectricityLogger electricityLogger;
     public CoffeeLogger coffeeLogger;
+    public WarningManager warningManager;
+    public FixtureStatusLogger fixtureStatus;
 
     // Particle effects for coffee and milk
     [Header("Particles")]
@@ -47,6 +49,10 @@ public class CoffeeMachineManager : MonoBehaviour
     public string[] allowedUsers = { "Tina", "Tim" };
     public float cooldownRealSeconds = 20f;
     private float lastBrewTime = -Mathf.Infinity;
+
+    [Header("Filter Maintenance")]
+    public int brewsSinceLastFilterReminder = 0;
+    public int filterReminderThreshold = 20;
 
     // Store last denied attempts to avoid spam
     private Dictionary<string, float> deniedAccessTimestamps = new Dictionary<string, float>();
@@ -77,6 +83,10 @@ public class CoffeeMachineManager : MonoBehaviour
                 CoffeeType typeAttempt = DecideCoffeeType(user, TimeManager.Instance.GetGameTime().Hour);
                 if (typeAttempt != CoffeeType.MilkOnly)
                 {
+                    DateTime currentGameTime = TimeManager.Instance.GetGameTime();
+                    string timestamp = currentGameTime.ToString("dd.MM.yyyy HH:mm:ss");
+                    string message = $"[{timestamp}] Access Denied: Tim Jr. isn't allowed to brew coffee!";
+                    WarningManager.Instance?.ShowWarning(message);
                     LogAccessDenied(user);
                     return;
                 }
@@ -99,6 +109,10 @@ public class CoffeeMachineManager : MonoBehaviour
 
         if (!CanBrew(type))
         {
+            DateTime currentGameTime = TimeManager.Instance.GetGameTime();
+            string timestamp = currentGameTime.ToString("dd.MM.yyyy HH:mm:ss");
+            string message = $"[{timestamp}] Coffee Machine resources level is low!";
+            WarningManager.Instance?.ShowWarning(message);
             Debug.Log("[CoffeeMachine] Ingredients insufficient. Refilling...");
             RefillAll();
         }
@@ -196,6 +210,7 @@ public class CoffeeMachineManager : MonoBehaviour
         lastBrewTime = Time.time;
 
         DateTime startTime = TimeManager.Instance.GetGameTime();
+        fixtureStatus?.LogStatus("Coffee Machine", "Kitchen", "ON", startTime);
         float waterUsed = 0f;
         float milkUsed = 0f;
         float electricityUsed = 100f;
@@ -265,13 +280,29 @@ public class CoffeeMachineManager : MonoBehaviour
         // Log electricity and coffee usage (water is only logged on refill)
         electricityLogger?.LogElectricityUsage(startTime, endTime, "CoffeeMachine", "Kitchen", electricityUsed, "Player", user);
         coffeeLogger?.LogCoffeeUse(user, "Kitchen", type.ToString(), waterUsed, milkUsed, electricityUsed, startTime, endTime, currentWater, currentMilk, currentBeans);
+        fixtureStatus?.LogStatus("Coffee Machine", "Kitchen", "OFF", endTime);
 
         Debug.Log($"[CoffeeMachine] {user} made a {type}. Remaining: Water={currentWater:F2}L, Milk={currentMilk:F2}L, Beans={currentBeans:F2}");
 
         if (!CanBrew(type))
         {
+            DateTime currentGameTime = TimeManager.Instance.GetGameTime();
+            string timestamp = currentGameTime.ToString("dd.MM.yyyy HH:mm:ss");
+            string message = $"[{timestamp}] Coffee Machine: Refilled resources.";
+            WarningManager.Instance?.ShowWarning(message);
             Debug.Log("[CoffeeMachine] Auto-refill triggered.");
             RefillAll();
+        }
+
+        brewsSinceLastFilterReminder++;
+
+        if (brewsSinceLastFilterReminder >= filterReminderThreshold)
+        {
+            DateTime currentGameTime = TimeManager.Instance.GetGameTime();
+            string timestamp = currentGameTime.ToString("dd.MM.yyyy HH:mm:ss");
+            string message = $"[{timestamp}] Reminder: Please clean or replace the coffee filter.";
+            WarningManager.Instance?.ShowWarning(message);
+            brewsSinceLastFilterReminder = 0;
         }
 
         isBrewing = false;

@@ -27,7 +27,7 @@ public class CoffeeLogger : MonoBehaviour
 
     public void LogDeniedAccess(string user, string room, DateTime time, float RemainingWaterL, float RemainingMilkL, float RemainingCoffeeBeans)
     {
-        string entry = $"{time:dd.MM.yyyy HH:mm:ss},N/A,{user},{room},N/A,N/A,N/A,N/A,N/A,DeniedAccess,{RemainingWaterL},{RemainingMilkL},{RemainingCoffeeBeans}";
+        string entry = $"{time:dd.MM.yyyy HH:mm:ss},N/A,{user},{room},N/A,N/A,N/A,N/A,DeniedAccess,{RemainingWaterL},{RemainingMilkL},{RemainingCoffeeBeans}";
         File.AppendAllText(csvPath, entry + "\n");
         Debug.Log($"[CoffeeLogger] Access denied logged: {entry}");
     }

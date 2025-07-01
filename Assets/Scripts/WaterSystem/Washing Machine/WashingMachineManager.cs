@@ -30,6 +30,10 @@ public class WashingMachineManager : MonoBehaviour
     private float currentSoftener;       // Internal tracker for softener level
     public float refillThreshold = 5f;   // Not used yet (but useful for warnings or UI)
 
+    [Header("Maintenance")]
+    public int cyclesSinceLastFilterReminder = 0;
+    public int filterReminderThreshold = 10;
+
     [Header("Operation")]
     public int maxCyclesPerDay = 2;      // Max allowed cycles in one in-game day
     public float cooldownMinutes = 120f; // Required cooldown between cycles (game time)
@@ -45,6 +49,7 @@ public class WashingMachineManager : MonoBehaviour
     public WaterLogger waterLogger;
     public FixtureStatusLogger fixtureStatusLogger;
     public WashingMachineResourceLogger resourceLogger;
+    public WarningManager warningManager;
 
     void Start()
     {
@@ -94,6 +99,12 @@ public class WashingMachineManager : MonoBehaviour
         if (!HasEnoughResources(mode))
         {
             RefillAllResources();
+            DateTime currentGameTime = TimeManager.Instance.GetGameTime();
+            string timestamp = currentGameTime.ToString("dd.MM.yyyy HH:mm:ss");
+            string message = $"[{timestamp}] Reminder: Washing machine detergent or softener is running low.";
+            WarningManager.Instance?.ShowWarning(message);
+            message = $"[{timestamp}] Washing Machine: Refilled resources.";
+            WarningManager.Instance?.ShowWarning(message);
             Debug.Log("[WashingMachine] Refilled resources.");
         }
 
@@ -127,6 +138,14 @@ public class WashingMachineManager : MonoBehaviour
         resourceLogger?.LogResources(mode.name, mode.powderUsed, mode.softenerUsed, currentPowder, currentSoftener, endTime);
 
         Debug.Log($"[WashingMachine] Cycle finished. {mode.name}, Electricity: {mode.electricityWh} Wh, Water: {mode.waterLiters}L");
+
+        cyclesSinceLastFilterReminder++;
+        if (cyclesSinceLastFilterReminder >= filterReminderThreshold)
+        {
+            string timestamp = TimeManager.Instance.GetGameTime().ToString("dd.MM.yyyy HH:mm:ss");
+            WarningManager.Instance?.ShowWarning($"[{timestamp}] Please clean the washing machine filter.");
+            cyclesSinceLastFilterReminder = 0;
+        }
 
         isRunning = false;
     }
