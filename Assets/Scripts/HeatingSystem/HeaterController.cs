@@ -8,6 +8,7 @@ public class HeaterController : MonoBehaviour
     public Material ledOnMaterial;
     public Material ledOffMaterial;
     public HVACLogger logger;
+    public ElectricityLogger electricityLogger;
 
     [Header("Heater Info")]
     public string fixtureType = "PanelHeater";
@@ -29,6 +30,7 @@ public class HeaterController : MonoBehaviour
     {
         UpdateLED();
         if (logger == null) logger = GetComponent<HVACLogger>();
+        if (electricityLogger == null) electricityLogger = FindObjectOfType<ElectricityLogger>();
     }
 
     void Update()
@@ -54,12 +56,12 @@ public class HeaterController : MonoBehaviour
             // Turn heater ON if temp is too low
             if (currentTemp < temperatureThreshold && !heatingOn)
             {
-                ToggleHeating("Auto", "Temperature");
+                ToggleHeating("Temperature", "System");
             }
             // Turn heater OFF if temp is now high enough
             else if (currentTemp >= temperatureThreshold && heatingOn)
             {
-                ToggleHeating("Auto", "Temperature");
+                ToggleHeating("Temperature", "System");
             }
         }
     }
@@ -102,6 +104,8 @@ public class HeaterController : MonoBehaviour
                     triggeredBy,
                     currentTemp // temperature only
                 );
+
+                electricityLogger?.LogElectricityUsage(heatingStartTime.Value, heatingEndTime, fixtureType, roomName, consumedPowerWh, triggerSource, triggeredBy);
 
                 heatingStartTime = null;
             }

@@ -8,6 +8,8 @@ public class ACController : MonoBehaviour
     public Material ledOnMaterial;
     public Material ledOffMaterial;
     public HVACLogger logger;
+    public ElectricityLogger electricityLogger;
+
 
     [Header("AC Info")]
     public string fixtureType = "SplitAC";
@@ -30,6 +32,7 @@ public class ACController : MonoBehaviour
         // Set LED color based on initial state
         UpdateLED();
         if (logger == null) logger = GetComponent<HVACLogger>();
+        if (electricityLogger == null) electricityLogger = FindObjectOfType<ElectricityLogger>();
     }
 
     void Update()
@@ -55,12 +58,12 @@ public class ACController : MonoBehaviour
             // Turn ON if temperature exceeds threshold
             if (currentTemp > acTemperatureThreshold && !acOn)
             {
-                ToggleAC("Auto", "Temperature");
+                ToggleAC("Temperature", "System");
             }
             // Turn OFF if temperature falls below threshold
             else if (currentTemp <= acTemperatureThreshold && acOn)
             {
-                ToggleAC("Auto", "Temperature");
+                ToggleAC("Temperature", "System");
             }
         }
     }
@@ -104,6 +107,7 @@ public class ACController : MonoBehaviour
                     triggeredBy,
                     currentTemp  // Only indoor temp — humidity & AQI are optional
                 );
+                electricityLogger?.LogElectricityUsage(acStartTime.Value, acEndTime, fixtureType, roomName, consumedPowerWh, triggerSource, triggeredBy);
 
                 acStartTime = null;
             }

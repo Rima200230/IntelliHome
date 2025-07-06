@@ -22,6 +22,7 @@ public class VentilationController : MonoBehaviour
     public string fixtureType = "VentilationPanel";
     public string roomName = "LivingRoom";
     public HVACLogger logger;
+    public ElectricityLogger electricityLogger; // ✅ Added
 
     // Internal state tracking
     private bool ventilationOn = false;
@@ -37,6 +38,7 @@ public class VentilationController : MonoBehaviour
     void Start()
     {
         if (logger == null) logger = GetComponent<HVACLogger>();
+        if (electricityLogger == null) electricityLogger = FindObjectOfType<ElectricityLogger>(); // Optional auto-assign
         UpdateEmission(0f);
     }
 
@@ -77,10 +79,9 @@ public class VentilationController : MonoBehaviour
 
         if (needsVentilation != ventilationOn)
         {
-            ToggleVentilation("Auto", "Environmental");
+            ToggleVentilation("Environmental", "System");
         }
 
-        // AQI warning logic (clean, cooldown-based)
         DateTime now = TimeManager.Instance.GetGameTime();
 
         if (aqi > airQualityThreshold)
@@ -89,21 +90,18 @@ public class VentilationController : MonoBehaviour
 
             if (!aqiWasBad)
             {
-                // First time AQI is bad
                 Debug.LogWarning($"⚠️ Poor air quality in {roomName}! AQI: {aqi:0.0}");
                 lastAQICheckTime = now;
                 aqiWasBad = true;
             }
             else if (sinceLast.TotalHours >= aqiRecheckCooldownHours)
             {
-                // Still bad after cooldown
                 Debug.LogWarning($"⚠️ Continued poor air quality in {roomName}! AQI: {aqi:0.0}");
                 lastAQICheckTime = now;
             }
         }
         else
         {
-            // AQI is back to good
             aqiWasBad = false;
         }
     }
@@ -156,6 +154,7 @@ public class VentilationController : MonoBehaviour
                 float humidity = SimulatedWeatherProvider.Instance.humidity;
                 float aqi = SimulatedWeatherProvider.Instance.airQualityIndex;
 
+                // Log to HVACLogger
                 logger?.LogHVACUsage(
                     startTime.Value,
                     now,
@@ -167,6 +166,17 @@ public class VentilationController : MonoBehaviour
                     indoorTemp,
                     humidity,
                     aqi
+                );
+
+                // ✅ Log to ElectricityLogger
+                electricityLogger?.LogElectricityUsage(
+                    startTime.Value,
+                    now,
+                    fixtureType,
+                    roomName,
+                    energyUsed,
+                    triggerSource,
+                    triggeredBy
                 );
 
                 Debug.Log(

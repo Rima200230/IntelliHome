@@ -18,11 +18,22 @@ public class HubManager : MonoBehaviour
     public TextMeshProUGUI contentText;
     public Button backButton;
 
+    [Header("Usage Panel")]
+    public GameObject usagePanel;
+    public TMP_InputField dailyInputField;
+    public TMP_InputField monthlyInputField;
+    public TextMeshProUGUI usageOutputText;
+    public Button showDailyUsageButton;
+    public Button showMonthlyUsageButton;
+
     private bool hubVisible = false;
 
     void Start()
     {
         SetHubActive(false);
+        usagePanel.SetActive(false);
+        showDailyUsageButton.onClick.AddListener(ShowDailySummary);
+        showMonthlyUsageButton.onClick.AddListener(ShowMonthlySummary);
         backButton.onClick.AddListener(ReturnToMainMenu);
     }
 
@@ -104,6 +115,13 @@ public class HubManager : MonoBehaviour
         SetContent(titleText.text, contentText.text);
     }
 
+    public void OpenUsage()
+    {
+        mainMenu.SetActive(false);
+        contentArea.SetActive(false);
+        usagePanel.SetActive(true);
+    }
+
     private void SetContent(string title, string content)
     {
         titleText.text = title;
@@ -116,6 +134,7 @@ public class HubManager : MonoBehaviour
     public void ReturnToMainMenu()
     {
         contentArea.SetActive(false);
+        usagePanel.SetActive(false);
         mainMenu.SetActive(true);
     }
 
@@ -156,4 +175,31 @@ public class HubManager : MonoBehaviour
             "23:00 - 00:00                     16.63\n";
 
     }
+
+    public void ShowDailySummary()
+    {
+        string input = dailyInputField.text.Trim();
+
+        if (!DateTime.TryParseExact(input, "dd.MM.yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime date))
+        {
+            usageOutputText.text = "Invalid date. Use format: dd.MM.yyyy";
+            return;
+        }
+
+        usageOutputText.text = ElectricityDataReader.GetUtilitySummary(date, false);
+    }
+
+    public void ShowMonthlySummary()
+    {
+        string input = monthlyInputField.text.Trim();
+
+        if (!DateTime.TryParseExact("01." + input, "dd.MM.yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime monthDate))
+        {
+            usageOutputText.text = "Invalid month. Use format: MM.yyyy";
+            return;
+        }
+
+        usageOutputText.text = ElectricityDataReader.GetUtilitySummary(monthDate, true);
+    }
+
 }
