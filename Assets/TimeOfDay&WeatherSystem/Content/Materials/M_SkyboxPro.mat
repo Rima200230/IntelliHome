@@ -110,12 +110,12 @@ Material:
     - _UVSec: 0
     - _ZWrite: 1
     m_Colors:
+    - <noninit>: {r: 0.68458563, g: 0.60406744, b: 0.7572453, a: 0.9999974}
     - _Color: {r: 0, g: 0.20957641, b: 0.5525196, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 0}
     - _EmissionColorUI: {r: 1, g: 1, b: 1, a: 1}
     - _GroundColor: {r: 0.93885595, g: 0.7297772, b: 0.7575031, a: 0.9999974}
     - _SkyTint: {r: 0.68458563, g: 0.60406744, b: 0.7572453, a: 0.9999974}
-
-    - _Tint: {r: 0.3279567, g: 0.51574636, b: 0.69934326, a: 0.9999992}
+    - _Tint: {r: 0.32127744, g: 0.506804, b: 0.68820935, a: 0.97936386}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
