@@ -3,9 +3,18 @@ using TMPro;
 using UnityEngine.UI;
 using System;
 using System.Collections.Generic;
+using UnityEngine.Networking;
+using System.Collections;
+using Python.Runtime;
+using System.IO;
+using System.Diagnostics;
+
+
+
 
 public class HubManager : MonoBehaviour
 {
+    private string lastPredictionDate = "";
     [Header("UI References")]
     public GameObject hubUI;
     public TextMeshProUGUI timeText;
@@ -92,10 +101,7 @@ public class HubManager : MonoBehaviour
         }
     }
 
-    public void OpenWeather()
-    {
-        SetContent("Weather Predictions", "Weather data from AI model goes here...");
-    }
+
 
     public void OpenTariffs()
     {
@@ -201,5 +207,351 @@ public class HubManager : MonoBehaviour
 
         usageOutputText.text = ElectricityDataReader.GetUtilitySummary(monthDate, true);
     }
+
+
+
+    public void OpenWeather()
+    {
+        try
+        {
+            System.DateTime gameTime = TimeManager.Instance.GetGameTime();
+            string gameDate = gameTime.ToString("yyyy-MM-dd");
+
+            string pythonExe = @"C:\Users\yazan\AppData\Local\Programs\Python\Python313\python.exe";
+            string scriptPath = @"C:\Users\yazan\IntelliHome\Python\AI_Wetter (1)\AI_Wetter\AI_Wetter\Wetter\src\predict.py";
+
+            // ✅ Nur ausführen wenn sich das Datum geändert hat
+            if (lastPredictionDate != gameDate)
+            {
+                lastPredictionDate = gameDate;
+                UnityEngine.Debug.Log("📅 Neuer Game-Tag erkannt, führe Vorhersage aus: " + gameDate);
+
+                if (!File.Exists(pythonExe))
+                {
+                    SetContent("Weather Predictions", $"❌ Python nicht gefunden:\n{pythonExe}");
+                    return;
+                }
+
+                if (!File.Exists(scriptPath))
+                {
+                    SetContent("Weather Predictions", $"❌ predict.py nicht gefunden:\n{scriptPath}");
+                    return;
+                }
+
+                ProcessStartInfo start = new ProcessStartInfo
+                {
+                    FileName = pythonExe,
+                    Arguments = $"\"{scriptPath}\" \"{gameDate}\"",
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true
+                };
+
+                string output, error;
+
+                using (Process process = Process.Start(start))
+                {
+                    output = process.StandardOutput.ReadToEnd();
+                    error = process.StandardError.ReadToEnd();
+                    process.WaitForExit();
+                }
+
+                UnityEngine.Debug.Log("🐍 Python Output:\n" + output);
+
+                if (!string.IsNullOrEmpty(error))
+                {
+                    UnityEngine.Debug.LogWarning("⚠️ Python Error:\n" + error);
+                    SetContent("Weather Predictions", "❌ Fehler beim Ausführen des Python-Skripts:\n" + error);
+                    return;
+                }
+
+                UnityEngine.Debug.Log("✅ Vorhersage abgeschlossen für " + gameDate);
+            }
+            else
+            {
+                UnityEngine.Debug.Log("⏳ Kein neuer Game-Tag. Verwende vorhandene Vorhersage.");
+            }
+
+            // 🔁 CSV lesen
+            string csvPath = Path.Combine(Application.streamingAssetsPath, "unity_weather_data.csv");
+
+            if (!File.Exists(csvPath))
+            {
+                SetContent("Weather Predictions", "⚠️ CSV wurde nicht erzeugt:\n" + csvPath);
+                return;
+            }
+
+            string[] lines = File.ReadAllLines(csvPath);
+            if (lines.Length < 2)
+            {
+                SetContent("Weather Predictions", "⚠️ Wetterdatei ist leer.");
+                return;
+            }
+
+            string[] headers = lines[0].Split(',');
+            string[] values = lines[1].Split(',');
+
+            string formatted = "";
+            for (int i = 0; i < headers.Length && i < values.Length; i++)
+            {
+                string header = headers[i].Trim();
+                string value = values[i].Trim();
+                string symbol = GetIcon(header);
+                formatted += $"<b>{symbol} {header}:</b> {value}\n";
+            }
+
+            SetContent("Weather Predictions", formatted);
+        }
+        catch (Exception ex)
+        {
+            SetContent("Weather Predictions", "❌ Fehler beim Starten von Python:\n" + ex.Message);
+            UnityEngine.Debug.LogError("❌ Ausnahme:\n" + ex);
+        }
+    }
+
+    private string GetIcon(string key)
+    {
+        return key switch
+        {
+            "tavg" => "🌡️",
+            "tmin" => "❄️",
+            "tmax" => "🔥",
+            "tsun" => "☀️",
+            "snow" => "🌨️",
+            "Electricity_Usage_kWh" => "⚡",
+            "estimated_cost_eur" => "💶",
+            "prediction_date" => "📅",
+            _ => "🔹"
+        };
+    }
+
+
+
+
+
+
+    private string FormatWeatherJSON(string json)
+    {
+        try
+        {
+            var parsed = JsonUtility.FromJson<WeatherPrediction>(json);
+
+            return $"<b>Prediction Date:</b> {parsed.prediction_date}\n" +
+                   $"<b>Average Temp:</b> {parsed.tavg}°C\n" +
+                   $"<b>Min Temp:</b> {parsed.tmin}°C\n" +
+                   $"<b>Max Temp:</b> {parsed.tmax}°C\n" +
+                   $"<b>Sunshine Hours:</b> {parsed.tsun}h\n" +
+                   $"<b>Snowfall:</b> {parsed.snow}cm";
+        }
+        catch
+        {
+            return "⚠ Error parsing weather data.";
+        }
+    }
+
+    [Serializable]
+    private class WeatherPrediction
+    {
+        [field: SerializeField]
+        public string prediction_date;
+        public float tavg;
+        public float tmin;
+        public float tmax;
+        public float tsun;
+        public float snow;
+    }
+
+
+    private string lastElectricityPredictionDate = "";
+    public void OpenElectricityPrediction()
+    {
+        try
+        {
+            System.DateTime gameTime = TimeManager.Instance.GetGameTime();
+            string gameDate = gameTime.ToString("yyyy-MM-dd");
+
+            string pythonExe = @"C:\Users\yazan\AppData\Local\Programs\Python\Python313\python.exe";
+            string scriptPath = @"C:\Users\yazan\IntelliHome\Python\AI_Wetter (1)\AI_Wetter\AI_Wetter\Wetter\src\predict.py";
+
+            // ✅ Nur bei neuem Tag starten
+            if (lastElectricityPredictionDate != gameDate)
+            {
+                lastElectricityPredictionDate = gameDate;
+                UnityEngine.Debug.Log("⚡ Neue Stromvorhersage starten für: " + gameDate);
+
+                if (!File.Exists(pythonExe))
+                {
+                    SetContent("Electricity Prediction", $"❌ Python nicht gefunden:\n{pythonExe}");
+                    return;
+                }
+
+                if (!File.Exists(scriptPath))
+                {
+                    SetContent("Electricity Prediction", $"❌ predict.py nicht gefunden:\n{scriptPath}");
+                    return;
+                }
+
+                ProcessStartInfo start = new ProcessStartInfo
+                {
+                    FileName = pythonExe,
+                    Arguments = $"\"{scriptPath}\" \"{gameDate}\"",
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true
+                };
+
+                string output, error;
+
+                using (Process process = Process.Start(start))
+                {
+                    output = process.StandardOutput.ReadToEnd();
+                    error = process.StandardError.ReadToEnd();
+                    process.WaitForExit();
+                }
+
+                UnityEngine.Debug.Log("🐍 Python Output:\n" + output);
+
+                if (!string.IsNullOrEmpty(error))
+                {
+                    UnityEngine.Debug.LogWarning("⚠️ Python Error:\n" + error);
+                    SetContent("Electricity Prediction", "❌ Fehler beim Ausführen des Python-Skripts:\n" + error);
+                    return;
+                }
+
+                UnityEngine.Debug.Log("✅ Stromvorhersage abgeschlossen.");
+            }
+            else
+            {
+                UnityEngine.Debug.Log("⚡ Stromvorhersage schon vorhanden. Kein neuer Aufruf.");
+            }
+
+            // 📄 CSV lesen (electricity_prediction.csv)
+            string csvPath = Path.Combine(Application.streamingAssetsPath, "electricity_prediction.csv");
+
+            if (!File.Exists(csvPath))
+            {
+                SetContent("Electricity Prediction", "⚠️ Datei nicht gefunden:\n" + csvPath);
+                return;
+            }
+
+            string[] lines = File.ReadAllLines(csvPath);
+            if (lines.Length < 2)
+            {
+                SetContent("Electricity Prediction", "⚠️ Datei leer.");
+                return;
+            }
+
+            string[] headers = lines[0].Split(',');
+            string[] values = lines[1].Split(',');
+
+            string formatted = "";
+            for (int i = 0; i < headers.Length && i < values.Length; i++)
+            {
+                string header = headers[i].Trim();
+                string value = values[i].Trim();
+                string symbol = GetIcon(header);
+                formatted += $"<b>{symbol} {header}:</b> {value}\n";
+            }
+
+            SetContent("Electricity Prediction", formatted);
+        }
+        catch (Exception ex)
+        {
+            SetContent("Electricity Prediction", "❌ Fehler beim Starten von Python:\n" + ex.Message);
+            UnityEngine.Debug.LogError("❌ Ausnahme:\n" + ex);
+        }
+    }
+    
+private string lastWaterPredictionDate = "";
+
+public void OpenWaterPrediction()
+{
+    try
+    {
+        System.DateTime gameTime = TimeManager.Instance.GetGameTime();
+        string gameDate = gameTime.ToString("yyyy-MM-dd");
+
+        string pythonExe = @"C:\Users\yazan\AppData\Local\Programs\Python\Python313\python.exe";
+        string scriptPath = @"C:\Users\yazan\IntelliHome\Python\AI_Water_2\AI_Water_2\AI_Water_2\AI_Water\AI_Water\AI_Water\Water\src\predict.py";
+
+        // Nur wenn neues Datum
+        if (lastWaterPredictionDate != gameDate)
+        {
+            lastWaterPredictionDate = gameDate;
+
+            if (!File.Exists(pythonExe))
+            {
+                SetContent("Water Predictions", $" Python nicht gefunden:\n{pythonExe}");
+                return;
+            }
+
+            if (!File.Exists(scriptPath))
+            {
+                SetContent("Water Predictions", $" predict.py nicht gefunden:\n{scriptPath}");
+                return;
+            }
+
+            ProcessStartInfo start = new ProcessStartInfo
+            {
+                FileName = pythonExe,
+                Arguments = $"\"{scriptPath}\" \"{gameDate}\"",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+
+            using (Process process = Process.Start(start))
+            {
+                string output = process.StandardOutput.ReadToEnd();
+                string error = process.StandardError.ReadToEnd();
+                process.WaitForExit();
+
+                if (!string.IsNullOrEmpty(error))
+                {
+                    UnityEngine.Debug.LogWarning(" Python Error:\n" + error);
+                    SetContent("Water Predictions", " Fehler bei Python:\n" + error);
+                    return;
+                }
+            }
+        }
+
+        string csvPath = Path.Combine(Application.streamingAssetsPath, "unity_water_data.csv");
+        if (!File.Exists(csvPath))
+        {
+            SetContent("Water Predictions", " CSV wurde nicht erzeugt:\n" + csvPath);
+            return;
+        }
+
+        string[] lines = File.ReadAllLines(csvPath);
+        if (lines.Length < 2)
+        {
+            SetContent("Water Predictions", " Vorhersage-Datei ist leer.");
+            return;
+        }
+
+        string[] headers = lines[0].Split(',');
+        string[] values = lines[1].Split(',');
+
+        string formatted = "";
+        for (int i = 0; i < headers.Length && i < values.Length; i++)
+        {
+            string header = headers[i].Trim();
+            string value = values[i].Trim();
+            string symbol = GetIcon(header);
+            formatted += $"<b>{symbol} {header}:</b> {value}\n";
+        }
+
+        SetContent("Water Predictions", formatted);
+    }
+    catch (Exception ex)
+    {
+        SetContent("Water Predictions", " Fehler beim Starten:\n" + ex.Message);
+        UnityEngine.Debug.LogError(" Ausnahme:\n" + ex);
+    }
+}
+
 
 }
