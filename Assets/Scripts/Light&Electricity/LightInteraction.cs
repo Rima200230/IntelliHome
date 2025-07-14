@@ -22,6 +22,7 @@ public class LightInteraction : MonoBehaviour
     public GameObject targetLight;                     
     public ElectricityLogger electricityLogger;        // Logger for electricity measurment
 
+    private bool sleepyTime = false;
     private Light lightComponent;
     private DateTime lightOnTime;
     private bool isLightOn = false;
@@ -29,9 +30,10 @@ public class LightInteraction : MonoBehaviour
     private string currentTriggeredBy = "";
     private Coroutine turnOffCoroutine;
     public float currentHour = 0;
-
+   
     void Start()
     {
+        
         if (targetLight == null)
         {
             Debug.LogWarning($"[LightInteraction:{roomName}] Target Light not assigned");
@@ -49,7 +51,7 @@ public class LightInteraction : MonoBehaviour
             Debug.LogWarning($"[LightInteraction:{roomName}] TimeManager not found!");
         }
     }
-
+    
     void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player"))
@@ -70,11 +72,12 @@ public class LightInteraction : MonoBehaviour
             Debug.Log($"[LightInteraction:{roomName}] Reentry detected, canceling scheduled light off.");
         }
 
-        if (currentHour > 16 && currentHour < 22)
+        if ((currentHour < 8 || currentHour > 17) && !sleepyTime)
         {
             Debug.Log($"[LightInteraction:{roomName}] It's dark (hour:{currentHour:0.00}). Turning Light ON.");
             TurnLightOn();
         }
+        
     }
 
     void OnTriggerExit(Collider other)

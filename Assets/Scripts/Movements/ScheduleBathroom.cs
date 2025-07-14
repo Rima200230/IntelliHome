@@ -10,7 +10,8 @@ public class ScheduleBathroom : MonoBehaviour
     public CharacterMovement characterMovement;
     public BathRoomOccupation bathRoomOccupation;
     private NavMeshAgent agent;
-    private Animator animatior;
+    private Animator animator;
+    private bool usedBathroom;
     
 
     public LightInteraction lightInteraction;
@@ -19,8 +20,10 @@ public class ScheduleBathroom : MonoBehaviour
     public int dirtiness; //counter for showering
     public Transform toilet;
     public Transform shower;
+    public Transform sink;
     public bool inBathroom;
     public bool onTheWay;
+
 
 
 
@@ -31,9 +34,10 @@ public class ScheduleBathroom : MonoBehaviour
         dirtiness = 0;
         onTheWay = false;
         inBathroom = false;
+        usedBathroom = false;
         agent = GetComponent<NavMeshAgent>();
-        animatior = GetComponent<Animator>();
-        StartCoroutine(ManageShower()); 
+        animator = GetComponent<Animator>();
+        StartCoroutine(ManageShower());
         StartCoroutine(ManageToilet()); 
     }
 
@@ -43,12 +47,12 @@ public class ScheduleBathroom : MonoBehaviour
 
         if (dirtiness >= 100 && !bathRoomOccupation.bathRoomOcc)
         {
-            
+
             GoToTarget(shower);
         }
         if (natureCall >= 100 && !bathRoomOccupation.bathRoomOcc)
         {
-            
+
             GoToTarget(toilet);
         }
         if (bathRoomOccupation.bathRoomOcc && !inBathroom)
@@ -58,14 +62,18 @@ public class ScheduleBathroom : MonoBehaviour
                 StopCharacter();
             }
         }
+        if (usedBathroom == true)
+        {
+            StartCoroutine(WashHands());
+        }
+        
     }
     
     IEnumerator ManageToilet() 
     {
         while (true)
         {
-            yield return new WaitForSeconds(Random.Range(1f, 15f)); //delay the within a range 
-
+            yield return new WaitForSeconds(Random.Range(1f, 15f)); 
             if (natureCall < 100)
             {
                 natureCall++;
@@ -79,7 +87,7 @@ public class ScheduleBathroom : MonoBehaviour
     {
         while (true)
         {
-            yield return new WaitForSeconds(Random.Range(1f, 20f));//...
+            yield return new WaitForSeconds(Random.Range(1f, 20f));
             if (dirtiness < 100)
             {
                 dirtiness++;
@@ -97,8 +105,8 @@ public class ScheduleBathroom : MonoBehaviour
         {
             natureCall = 0;
             StartCoroutine(MovementIDLE());
+            usedBathroom = true;
         }
-
         if (other.CompareTag("Shower"))
         {
             dirtiness = 0;
@@ -116,6 +124,7 @@ public class ScheduleBathroom : MonoBehaviour
     }
     void GoToTarget(Transform target)
     {
+        animator.SetTrigger("WakeUp");
         agent.destination = target.position;
         onTheWay = true;
     }
@@ -125,6 +134,13 @@ public class ScheduleBathroom : MonoBehaviour
         agent.velocity = Vector3.zero;
         onTheWay = false;
         StartCoroutine(MovementIDLE());
+    }
+
+    IEnumerator WashHands()
+    {
+        agent.destination = sink.position;
+        usedBathroom = false;
+        yield return new WaitForSeconds(3);
     }
     IEnumerator MovementIDLE()
     {
