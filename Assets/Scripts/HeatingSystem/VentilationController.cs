@@ -22,7 +22,10 @@ public class VentilationController : MonoBehaviour
     public string fixtureType = "VentilationPanel";
     public string roomName = "LivingRoom";
     public HVACLogger logger;
-    public ElectricityLogger electricityLogger; // ✅ Added
+    public ElectricityLogger electricityLogger;
+
+    [Header("Warnings")]
+    public WarningManager warningManager;
 
     // Internal state tracking
     private bool ventilationOn = false;
@@ -33,12 +36,14 @@ public class VentilationController : MonoBehaviour
     // AQI warning state
     private bool aqiWasBad = false;
     private DateTime lastAQICheckTime = DateTime.MinValue;
-    public float aqiRecheckCooldownHours = 5f; // ~2 real mins if 10 min = 1 day
+    public float aqiRecheckCooldownHours = 5f;
 
     void Start()
     {
         if (logger == null) logger = GetComponent<HVACLogger>();
-        if (electricityLogger == null) electricityLogger = FindObjectOfType<ElectricityLogger>(); // Optional auto-assign
+        if (electricityLogger == null) electricityLogger = FindObjectOfType<ElectricityLogger>();
+        if (warningManager == null) warningManager = WarningManager.Instance ?? FindObjectOfType<WarningManager>();
+
         UpdateEmission(0f);
     }
 
@@ -90,13 +95,19 @@ public class VentilationController : MonoBehaviour
 
             if (!aqiWasBad)
             {
-                Debug.LogWarning($"⚠️ Poor air quality in {roomName}! AQI: {aqi:0.0}");
+                string message = $"[{now:dd.MM.yyyy HH:mm:ss}] ⚠️ Poor air quality in {roomName}! AQI: {aqi:0.0}";
+                Debug.LogWarning(message);
+                warningManager?.ShowWarning(message);
+
                 lastAQICheckTime = now;
                 aqiWasBad = true;
             }
             else if (sinceLast.TotalHours >= aqiRecheckCooldownHours)
             {
-                Debug.LogWarning($"⚠️ Continued poor air quality in {roomName}! AQI: {aqi:0.0}");
+                string message = $"[{now:dd.MM.yyyy HH:mm:ss}] ⚠️ Continued poor air quality in {roomName}! AQI: {aqi:0.0}";
+                Debug.LogWarning(message);
+                warningManager?.ShowWarning(message);
+
                 lastAQICheckTime = now;
             }
         }
@@ -154,7 +165,6 @@ public class VentilationController : MonoBehaviour
                 float humidity = SimulatedWeatherProvider.Instance.humidity;
                 float aqi = SimulatedWeatherProvider.Instance.airQualityIndex;
 
-                // Log to HVACLogger
                 logger?.LogHVACUsage(
                     startTime.Value,
                     now,
@@ -168,7 +178,6 @@ public class VentilationController : MonoBehaviour
                     aqi
                 );
 
-                // ✅ Log to ElectricityLogger
                 electricityLogger?.LogElectricityUsage(
                     startTime.Value,
                     now,
