@@ -3,6 +3,7 @@ import sys
 import joblib
 import pandas as pd
 import warnings
+import platform
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -40,7 +41,15 @@ def predict_tomorrow(game_date_str):
     tomorrow = game_date + pd.Timedelta(days=1)
 
     #  Vergangene Daten laden
-    raw_log = os.path.join(project_root, "raw_data", "water_log.csv")
+    #raw_log = os.path.join(project_root, "raw_data", "water_log.csv")
+    if platform.system() == "Windows":
+        base_local = os.getenv('LOCALAPPDATA')
+        full_path = os.path.join(os.path.dirname(base_local), 'LocalLow', 'DefaultCompany', 'House')
+    elif platform.system() == "Darwin":  # macOS
+        full_path = os.path.expanduser('~/Library/Application Support/DefaultCompany/House')
+    else:
+        raise EnvironmentError("Unsupported OS")
+    raw_log= os.path.join(full_path, 'water_log.csv')
     df_hist = load_water_data(raw_log)
 
     # Nur Zeilen vom Spiel-Datum verwenden
@@ -52,7 +61,7 @@ def predict_tomorrow(game_date_str):
     # Feature-Berechnung
     df_today["Day"]       = tomorrow.weekday()
     df_today["DayOfYear"] = tomorrow.dayofyear
-    df_today["IsHoliday"] = 0  #  hier ggf. eigene Feiertagslogik
+    df_today["IsHoliday"] = 0 
     df_today["Util_x_Day"] = df_today["UtilitiesCount"] * df_today["Day"]
 
     features = ["TriggeredBy", "UtilitiesCount", "Day", "DayOfYear", "Util_x_Day"]
@@ -63,13 +72,14 @@ def predict_tomorrow(game_date_str):
     total = df_today["PredictedUsagem³"].sum()
     print(f"Predicted total usage for {tomorrow.date()}: {total:.3f} m³")
 
-    #  Speichern in StreamingAssets
-    out_path = r"C:\Users\yazan\IntelliHome\Assets\StreamingAssets\unity_water_data.csv"
+    user_home = os.path.expanduser("~")
+    out_path = os.path.join(user_home, "IntelliHome", "Assets", "StreamingAssets", "unity_water_data.csv")
+    print(out_path)
     df_out = pd.DataFrame([{
-        "Date": tomorrow.date(),
-        "TotalUsage_m3": total,
-        "Cost": total * 2.34
-    }])
+    "Prediction Date": tomorrow.date(),
+    "Total Water Usage (m³)": round(total, 2),
+    "Estimated Cost (€)": round(total * 2.34, 2)
+}])
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     df_out.to_csv(out_path, index=False)
     print(f" Written to {out_path}")

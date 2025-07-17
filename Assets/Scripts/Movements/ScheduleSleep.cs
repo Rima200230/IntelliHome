@@ -21,7 +21,6 @@ public class ScheduleSleep : MonoBehaviour
     private int sleepEnd;
     private int sleepDuration;
     
-    private CapsuleCollider capsule;
     private int lastDay = 0;
 
 
@@ -79,18 +78,20 @@ public class ScheduleSleep : MonoBehaviour
         playerSleepLocation = bed.name;
         agent.SetDestination(bed.position);
         float distanceToBed = Vector3.Distance(player.transform.position, bed.position);
-        if (distanceToBed < .7f) Sleep();
+        if (distanceToBed < .7f) StartCoroutine(Sleep());
     }
-    public void Sleep()
+    public IEnumerator Sleep()
     {
         isSleeping = true;
         characterMovement.isMoving = false;
 
+        yield return new WaitForSeconds(3);
         if (!hasRotated)
         {
-            player.transform.rotation = Quaternion.Euler(-90, 0, 0);
+            player.transform.rotation = Quaternion.Euler(290, 0, 0);
             hasRotated = true;
         }
+        
         animator.SetTrigger("SleepTrigger");
     }
 
@@ -99,7 +100,7 @@ public class ScheduleSleep : MonoBehaviour
     {
         sleepStart = Random.Range(0, 2);
 
-        sleepDuration = Random.Range(5, 10);
+        sleepDuration = Random.Range(5, 8);
 
         sleepEnd = sleepStart + sleepDuration;
 

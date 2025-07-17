@@ -7,7 +7,22 @@ project_root = os.path.dirname(current_dir)
 
 # List of holidays for the IsHoliday feature (extend with actual dates)
 holiday_list = [
-    pd.Timestamp('2025-01-01'),  # Example: New Year's Day
+    pd.Timestamp('2025-01-01'),  # New Year's Day (nationwide)
+    pd.Timestamp('2025-01-06'),  # Epiphany (BW, BY, ST)
+    pd.Timestamp('2025-03-21'),  # Good Friday 2025 (nationwide, movable)
+    pd.Timestamp('2025-04-21'),  # Easter Monday 2025 (nationwide, movable)
+    pd.Timestamp('2025-05-01'),  # Labour Day (nationwide)
+    pd.Timestamp('2025-05-29'),  # Ascension Day 2025 (nationwide, movable)
+    pd.Timestamp('2025-06-09'),  # Whit Monday 2025 (nationwide, movable)
+    pd.Timestamp('2025-06-19'),  # Corpus Christi (BW, BY, HE, NW, RP, SL, parts of SN, TH; movable)
+    pd.Timestamp('2025-08-08'),  # Augsburg Peace Festival (only Augsburg)
+    pd.Timestamp('2025-08-15'),  # Assumption Day (SL, parts of BY)
+    pd.Timestamp('2025-10-03'),  # German Unity Day (nationwide)
+    pd.Timestamp('2025-10-31'),  # Reformation Day (BB, MV, SN, ST, SH, HB, HH, NI)
+    pd.Timestamp('2025-11-01'),  # All Saints' Day (BW, BY, NW, RP, SL)
+    pd.Timestamp('2025-12-25'),  # Christmas Day (nationwide)
+    pd.Timestamp('2025-12-26'),  # Boxing Day (nationwide)
+    pd.Timestamp('2025-11-19'),  # Day of Repentance and Prayer 2025 (only SN, movable)
 ]
 
 # Load and preprocess water usage data

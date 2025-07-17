@@ -216,9 +216,29 @@ public class HubManager : MonoBehaviour
         {
             System.DateTime gameTime = TimeManager.Instance.GetGameTime();
             string gameDate = gameTime.ToString("yyyy-MM-dd");
+        string pythonExe;
+        if (Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor)
+        {
+            string localAppData = System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData);
+            pythonExe = Path.Combine(localAppData, "Programs", "Python", "Python313", "python.exe");
+        }
+        else if (Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.OSXEditor)
+        {
+            pythonExe = "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3"; // Oder nutze den exakten Pfad von `which python3`
+        }
+        else
+        {
+            SetContent("Water Predictions", " Plattform nicht unterstützt: " + Application.platform);
+            return;
+        }
 
-            string pythonExe = @"C:\Users\yazan\AppData\Local\Programs\Python\Python313\python.exe";
-            string scriptPath = @"C:\Users\yazan\IntelliHome\Python\AI_Wetter (1)\AI_Wetter\AI_Wetter\Wetter\src\predict.py";
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string scriptRelativePath = Path.Combine(
+                "Python", "AI_Wetter (1)", "AI_Wetter", "AI_Wetter", "Wetter", "src", "predict.py"
+            );
+            string scriptPath = Path.Combine(projectRoot, scriptRelativePath);
+
+            UnityEngine.Debug.Log("Script Path: " + scriptPath);
 
             // ✅ Nur ausführen wenn sich das Datum geändert hat
             if (lastPredictionDate != gameDate)
@@ -370,11 +390,30 @@ public class HubManager : MonoBehaviour
         {
             System.DateTime gameTime = TimeManager.Instance.GetGameTime();
             string gameDate = gameTime.ToString("yyyy-MM-dd");
+        string pythonExe;
+        if (Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor)
+        {
+            string localAppData = System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData);
+            pythonExe = Path.Combine(localAppData, "Programs", "Python", "Python313", "python.exe");
+        }
+        else if (Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.OSXEditor)
+        {
+            pythonExe = "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3"; // Oder nutze den exakten Pfad von `which python3`
+        }
+        else
+        {
+            SetContent("Water Predictions", " Plattform nicht unterstützt: " + Application.platform);
+            return;
+        }
 
-            string pythonExe = @"C:\Users\yazan\AppData\Local\Programs\Python\Python313\python.exe";
-            string scriptPath = @"C:\Users\yazan\IntelliHome\Python\AI_Wetter (1)\AI_Wetter\AI_Wetter\Wetter\src\predict.py";
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string scriptRelativePath = Path.Combine(
+                "Python", "AI_Wetter (1)", "AI_Wetter", "AI_Wetter", "Wetter", "src", "predict.py"
+            );
+            string scriptPath = Path.Combine(projectRoot, scriptRelativePath);
 
-            // ✅ Nur bei neuem Tag starten
+            UnityEngine.Debug.Log("Script Path: " + scriptPath);
+            //  Nur bei neuem Tag starten
             if (lastElectricityPredictionDate != gameDate)
             {
                 lastElectricityPredictionDate = gameDate;
@@ -473,9 +512,31 @@ public void OpenWaterPrediction()
         System.DateTime gameTime = TimeManager.Instance.GetGameTime();
         string gameDate = gameTime.ToString("yyyy-MM-dd");
 
-        string pythonExe = @"C:\Users\yazan\AppData\Local\Programs\Python\Python313\python.exe";
-        string scriptPath = @"C:\Users\yazan\IntelliHome\Python\AI_Water_2\AI_Water_2\AI_Water_2\AI_Water\AI_Water\AI_Water\Water\src\predict.py";
+        string pythonExe;
 
+        if (Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor)
+        {
+            string localAppData = System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData);
+            pythonExe = Path.Combine(localAppData, "Programs", "Python", "Python313", "python.exe");
+        }
+        else if (Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.OSXEditor)
+        {
+            pythonExe = "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3"; // Oder nutze den exakten Pfad von `which python3`
+        }
+        else
+        {
+            SetContent("Water Predictions", " Plattform nicht unterstützt: " + Application.platform);
+            return;
+        }
+
+
+        // Build the script path dynamically relative to the Unity project
+        string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        string scriptRelativePath = Path.Combine("Python", "AI_Water_2", "AI_Water_2", "AI_Water_2", "AI_Water", "AI_Water", "AI_Water", "Water", "src", "predict.py");
+        string scriptPath = Path.Combine(projectRoot, scriptRelativePath);
+
+        UnityEngine.Debug.Log("Python Executable: " + pythonExe);
+        UnityEngine.Debug.Log("Script Path: " + scriptPath);
         // Nur wenn neues Datum
         if (lastWaterPredictionDate != gameDate)
         {

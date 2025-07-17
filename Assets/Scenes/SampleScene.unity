@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: d28c3145c38d50740a01354dd43d8d1a, type: 2}
+  m_SkyboxMaterial: {fileID: 0}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -6026,8 +6026,8 @@ MonoBehaviour:
   powerUsagePerSecond: 0.0000167
   targetLight: {fileID: 0}
   electricityLogger: {fileID: 1556257774}
-  playersInRoom: 0
   currentHour: 0
+  playersInRoom: 0
 --- !u!1 &179566362
 GameObject:
   m_ObjectHideFlags: 0
@@ -13911,8 +13911,8 @@ MonoBehaviour:
   powerUsagePerSecond: 0.0000167
   targetLight: {fileID: 2092849190}
   electricityLogger: {fileID: 1556257774}
-  playersInRoom: 0
   currentHour: 0
+  playersInRoom: 0
 --- !u!1 &309777942 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1474575993736492, guid: aef70823415cc2e458b641309fda2d6f, type: 3}
@@ -14740,7 +14740,7 @@ GameObject:
   - component: {fileID: 335662371}
   m_Layer: 0
   m_Name: CameraController
-  m_TagString: Untagged
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -16587,7 +16587,7 @@ GameObject:
   - component: {fileID: 411815843}
   m_Layer: 0
   m_Name: BathroomCamera
-  m_TagString: Untagged
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -24942,7 +24942,7 @@ Transform:
   m_GameObject: {fileID: 497281037}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.378, y: 0.516, z: -6.54}
+  m_LocalPosition: {x: -4.378, y: 0.516, z: -6.897}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -40442,7 +40442,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.585
+      value: 3.458
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 0363ee14acadf034e9d608292e78f3a8, type: 3}
       propertyPath: m_LocalPosition.z
@@ -45985,7 +45985,7 @@ GameObject:
   - component: {fileID: 1004529600}
   m_Layer: 0
   m_Name: LivingRoomCamera
-  m_TagString: Untagged
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -46101,13 +46101,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1004529599}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.05213508, y: 0.39529192, z: -0.022488827, w: -0.91679907}
-  m_LocalPosition: {x: -0.28533268, y: 1.0242859, z: -0.114831924}
+  m_LocalRotation: {x: 0.049297664, y: 0.92756957, z: -0.15717344, w: 0.3353818}
+  m_LocalPosition: {x: -3.407, y: 2.518, z: 7.757}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 18.944, y: -219.898, z: -0.846}
 --- !u!4 &1010175423 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400000, guid: 6fdb1a2c71a97874882aecfd5b92fa11, type: 3}
@@ -55353,8 +55353,8 @@ MonoBehaviour:
   powerUsagePerSecond: 0.0000167
   targetLight: {fileID: 237234257}
   electricityLogger: {fileID: 1556257774}
-  playersInRoom: 0
   currentHour: 0
+  playersInRoom: 0
 --- !u!114 &1146412099
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71155,8 +71155,8 @@ MonoBehaviour:
   powerUsagePerSecond: 0.0000167
   targetLight: {fileID: 1381820872}
   electricityLogger: {fileID: 1556257774}
-  playersInRoom: 0
   currentHour: 0
+  playersInRoom: 0
 --- !u!1839735485 &1414946211
 Tilemap:
   m_ObjectHideFlags: 0
@@ -73309,8 +73309,8 @@ MonoBehaviour:
   powerUsagePerSecond: 0.0000167
   targetLight: {fileID: 425780907}
   electricityLogger: {fileID: 1556257774}
-  playersInRoom: 0
   currentHour: 0
+  playersInRoom: 0
 --- !u!1 &1522992707
 GameObject:
   m_ObjectHideFlags: 0
@@ -75067,8 +75067,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1242747c85775f4896e35d22b838b21, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fileName: synthetic_weather_2025_04.json
-  weatherData: []
 --- !u!114 &1561624728
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -75246,7 +75244,7 @@ GameObject:
   - component: {fileID: 1563617055}
   m_Layer: 0
   m_Name: BedRoomCamera
-  m_TagString: Untagged
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -75362,13 +75360,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1563617053}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.0036996226, y: -0.27531397, z: 0.0009165847, w: -0.9613468}
-  m_LocalPosition: {x: -6.1291656, y: 0.86108977, z: -6.0484247}
+  m_LocalRotation: {x: -0.15281245, y: -0.40488008, z: 0.06590811, w: -0.8990977}
+  m_LocalPosition: {x: -6.356, y: 2.535, z: -7.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 19.157, y: 48.539, z: 0.317}
 --- !u!1 &1564282499
 GameObject:
   m_ObjectHideFlags: 0
@@ -75414,7 +75412,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.06666667
+  m_VoxelSize: 0.1
   m_MinRegionArea: 1
   m_NavMeshData: {fileID: 23800000, guid: a6d3eebd627e5f041944af1ff62d70f1, type: 2}
   m_BuildHeightMesh: 0
@@ -77128,8 +77126,8 @@ MonoBehaviour:
   powerUsagePerSecond: 0.0000167
   targetLight: {fileID: 653069654}
   electricityLogger: {fileID: 1556257774}
-  playersInRoom: 0
   currentHour: 0
+  playersInRoom: 0
 --- !u!65 &1647409299
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -80045,7 +80043,7 @@ GameObject:
   - component: {fileID: 1786912625}
   m_Layer: 0
   m_Name: KitchenCamera
-  m_TagString: Untagged
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -94598,8 +94596,8 @@ MonoBehaviour:
   powerUsagePerSecond: 0.0000167
   targetLight: {fileID: 74361109}
   electricityLogger: {fileID: 1556257774}
-  playersInRoom: 0
   currentHour: 0
+  playersInRoom: 0
 --- !u!65 &2050276849
 BoxCollider:
   m_ObjectHideFlags: 0

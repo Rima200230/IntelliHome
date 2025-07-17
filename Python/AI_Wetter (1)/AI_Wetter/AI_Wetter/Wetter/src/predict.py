@@ -5,6 +5,8 @@ import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta
 import joblib
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning)
 
 # Pfade setzen, damit src-Module gefunden werden
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -12,7 +14,7 @@ sys.path.append(current_dir)
 
 from train_model import train_and_save_models
 
-#  Datum aus Unity übernehmen (Format: yyyy-MM-dd)
+# Datum aus Unity übernehmen (Format: yyyy-MM-dd)
 if len(sys.argv) > 1:
     try:
         base_date = datetime.strptime(sys.argv[1], "%Y-%m-%d")
@@ -32,7 +34,6 @@ model_path = os.path.abspath(model_path)
 if os.path.exists(model_path):
     models = joblib.load(model_path)
     print(" Modelle geladen.")
-
 else:
     models = train_and_save_models()
     print(" Modelle neu trainiert.")
@@ -122,26 +123,38 @@ for target in models:
 if "Electricity_Usage_kWh" in prediction:
     prediction["estimated_cost_eur"] = round(prediction["Electricity_Usage_kWh"] * 0.3891, 2)
 
-#  Speicherpfad
-output_dir = r"C:\Users\yazan\IntelliHome\Assets\StreamingAssets"
+# Speicherpfad
+current_dir = os.path.dirname(os.path.abspath(__file__))
+
+# Gehe so weit zurück, bis "IntelliHome" gefunden wird
+while not current_dir.endswith("IntelliHome") and os.path.dirname(current_dir) != current_dir:
+    current_dir = os.path.dirname(current_dir)
+
+if not current_dir.endswith("IntelliHome"):
+    raise Exception("❌ IntelliHome-Verzeichnis nicht gefunden.")
+
+output_dir = os.path.join(current_dir, "Assets", "StreamingAssets")
 os.makedirs(output_dir, exist_ok=True)
+
 
 # Wetterdaten speichern
 weather_df = pd.DataFrame([{
-    "prediction_date": prediction["date"],
-    "tavg (avg temp °C)": round(prediction.get("tavg", 0.0), 1),
-    "tmin (min temp °C)": round(prediction.get("tmin", 0.0), 1),
-    "tmax (max temp °C)": round(prediction.get("tmax", 0.0), 1),
-    "snow (cm)": round(prediction.get("snow", 0.0), 1)
+    "Prediction Date": prediction["date"],
+    "Average Temperature (°C)": round(prediction.get("tavg", 0.0), 1),
+    "Min Temperature (°C)": round(prediction.get("tmin", 0.0), 1),
+    "Max Temperature (°C)": round(prediction.get("tmax", 0.0), 1),
+    ##"Sunshine Hours": round(prediction.get("tsun", 0.0), 1),
+    "Snowfall (cm)": round(prediction.get("snow", 0.0), 1)
 }])
 weather_df.to_csv(os.path.join(output_dir, "unity_weather_data.csv"), index=False, encoding="utf-8-sig")
 
 # Stromdaten speichern
 electricity_df = pd.DataFrame([{
-    "prediction_date": prediction["date"],
-    "Electricity_Usage_kWh": round(prediction.get("Electricity_Usage_kWh", 0.0), 2),
-    "estimated_cost_eur": round(prediction.get("estimated_cost_eur", 0.0), 2)
+    "Prediction Date": prediction["date"],
+    "Electricity Usage (kWh)": round(prediction.get("Electricity_Usage_kWh", 0.0), 2),
+    "Estimated Cost (€)": round(prediction.get("estimated_cost_eur", 0.0), 2)
 }])
+
 electricity_df.to_csv(os.path.join(output_dir, "electricity_prediction.csv"), index=False, encoding="utf-8-sig")
 
 print("Vorhersagen gespeichert.")
